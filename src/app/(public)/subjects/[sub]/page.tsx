@@ -1,12 +1,12 @@
 "use client";
 
 import { Heading } from "@/app/(public)/layout";
-import { ArrowBackRoundedIcon, type AthAsset, BGC_HEX_O, content, download, DownloadIcon, FileIcon, FullscreenIcon, MenuBookOutlinedIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
+import { APP_NAME, ArrowBackRoundedIcon, type AthAsset, type AthRtdbMap, BGC_HEX_O, cachefy, content, download, DownloadIcon, FileIcon, FullscreenIcon, MenuBookOutlinedIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
 import { SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown, { ColourScheme } from "@/app/DevMarkdown";
 // import { ATHENAEUM_DEMO_CONTENT, ATHENAEUM_DEMO_DATA } from "@/app/dummy";
-import { bridgeGetSubjectAsset, bridgeGetSubjectMap } from "@/firebase/Bridge";
-import { useStorageDownloadUrls } from "@/firebase/FirebaseApp";
+import { bridgeGetSubjectMap, bridgeGetSubjectAsset } from "@/firebase/Bridge";
+import { getStorageDownloadUrl } from "@/firebase/FirebaseApp";
 import { Alert, Box, Button, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
 import "katex/dist/katex.min.css";
 import Link from "next/link";
@@ -22,17 +22,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 	  const [ contents, setContents ] = React.useState<Record<string, string>>({});
 	  const [ downloads, setDownloads ] = React.useState<Record<string, string>>({});
 	  const [ selectedContent, setSelectedContent ] = React.useState<AthAsset | null>(null);
-	  const [ downloadPath, setDownloadPath ] = React.useState<string>("");
 	  const [ loading, setLoading ] = React.useState(true);
-	  
-	  const { mediaUrls } = useStorageDownloadUrls(downloadPath ? [ downloadPath ] : []);
-	  
-	  React.useEffect(() => {
-			 if (mediaUrls.length && mediaUrls[0]) {
-					window.open(mediaUrls[0], "_blank", "noopener,noreferrer");
-					setDownloadPath("");
-			 }
-	  }, [ mediaUrls ]);
 	  
 	  React.useEffect(() => {
 			 setLoading(true);
@@ -86,7 +76,9 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 																			  value => {
 																					 const { status, asset } = value.data;
 																					 if (status === "SUCCESS" && asset?.src) {
-																							setDownloadPath(asset.src);
+																							getStorageDownloadUrl(asset.src).then(url => {
+																								  window.open(url, "_blank", "noopener,noreferrer");
+																							});
 																					 }
 																			  }
 																	);

@@ -78,10 +78,20 @@ export const useFirebaseDeleteUser = () => {
 	  return { uid, deleteUser, deleting, deletionError };
 };
 
+export const getStorageDownloadUrl = (path: string): Promise<string> => {
+	  if (path.startsWith("http://") || path.startsWith("https://")) return Promise.resolve(path);
+	  return getDownloadURL(storageRef(STORAGE_ROOT_REF, path));
+};
+
 export const useStorageDownloadUrls = (paths: string[]) => {
 	  const [ mediaUrls, setMediaUrls ] = React.useState<string[]>([]);
 	  React.useEffect(() => {
-			 const urls = paths.map(path => getDownloadURL(storageRef(STORAGE_ROOT_REF, path)));
+			 const validPaths = paths.filter(Boolean);
+			 if ( /*NOT->*/ ! validPaths.length) {
+					setMediaUrls([]);
+					return;
+			 }
+			 const urls = validPaths.map(path => (path.startsWith("http://") || path.startsWith("https://")) ? Promise.resolve(path) : getDownloadURL(storageRef(STORAGE_ROOT_REF, path)));
 			 Promise.all(urls).then(urls => setMediaUrls(urls));
 	  }, [ paths ]);
 	  return { mediaUrls };
