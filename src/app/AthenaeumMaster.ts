@@ -41,8 +41,6 @@ export type AthAsset = AthKeys & BgcId & { title: string, src: string };
 export type AthRtdbMap = { [subject]: Partial<Record<SubKey, Record<AssetType, { [fs_key: string]: string }>>> };
 
 export type AthBuilderMeta = { crs: CrsKey, spcl?: SpclKey, email: string, nick: string } & BgcId
-export type AthBuilderProfile = AthBuilderMeta & { contrib: AthContrib }
-
 
 export {
 	  AppIcon, ArrowBackRoundedIcon, ArrowForwardRoundedIcon, DownloadIcon, FileIcon, FullscreenIcon, GitHubIcon, MenuBookOutlinedIcon, PictureAsPdfOutlinedIcon
