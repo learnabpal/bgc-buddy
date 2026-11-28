@@ -1,13 +1,14 @@
 "use client";
 
+import { BGC_EMAIL_DOMAINS } from "@/app/AthenaeumMaster";
 import { CrsKey, getCourseSets, getCourseSubs, SubKey } from "@/app/BgcMaster";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { bridgeOnboarding, bridgeOnboardingBuilderMetaPOST } from "@/firebase/Bridge";
-import { useFirebaseAccountModifiers, useFirebaseUid } from "@/firebase/FirebaseApp";
+import { useFirebaseUid } from "@/firebase/FirebaseApp";
 import { Box, Button, Chip, TextField, Typography } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import { useParams, useRouter } from "next/navigation";
 import React from "react";
-import GoogleIcon from "@mui/icons-material/Google";
 
 
 
@@ -18,21 +19,18 @@ export default function OnboardingPage() {
 	  const toBuilder = () => router.replace("/builder");
 	  const [ allowed, setAllowed ] = React.useState(undefined);
 	  const [ onboardingState, setOnboardingState ] = React.useState<boolean | string>(undefined);
-	  const { signInWithGoogle, signOut } = useFirebaseAccountModifiers();
 	  const uid = useFirebaseUid();
 	  const invalidBgcId = ( /*NOT->*/ ! bgcId || typeof bgcId !== "string");
 	  
-	  // check rtdb for allowance map
-	  // only then proceed
 	  React.useEffect(() => {
 			 if (invalidBgcId) return;
 			 bridgeOnboarding(bgcId).then(
 						value => {
-							  const { bgcId, obStatus, status } = value.data;
-							  const matched = bgcId === bgcId;
+							  const { bgcId: _bgcId, obState, status } = value.data;
+							  const matched = bgcId === _bgcId;
 							  if (matched && status === "SUCCESS") {
 									 setAllowed(true);
-									 setOnboardingState(obStatus);
+									 setOnboardingState(obState);
 							  }
 						}
 			 );
@@ -44,7 +42,7 @@ export default function OnboardingPage() {
 	  
 	  const [ crsKey, setCrsKey ] = React.useState<CrsKey>("");
 	  const [ bgcEmail, setBgcEmail ] = React.useState("");
-	  const invalid =  /*NOT->*/ ! crsKey || /*NOT->*/ ! [ "@bhawanipurglobal.edu.in" ].some(suffix => bgcEmail.includes(suffix));
+	  const invalid =  /*NOT->*/ ! crsKey || /*NOT->*/ ! BGC_EMAIL_DOMAINS.some(suffix => bgcEmail.includes(suffix));
 	  
 	  if (invalidBgcId) return;
 	  const onboard = () => {
@@ -81,7 +79,7 @@ export default function OnboardingPage() {
 	  
 	  return (allowed) && (
 				 <Stack spacing={ 1 } sx={ { height: "100vh", mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
-						<Button variant={ "contained" } fullWidth onClick={ () => signInWithGoogle() } startIcon={ <GoogleIcon/> }>{ "Sign-In with Google" }</Button>
+						<GoogleSignInButton/>
 				 </Stack>
 	  );
 }

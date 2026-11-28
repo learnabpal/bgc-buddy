@@ -49,10 +49,10 @@ export {
 export const APP_NAME = "BGC Buddy";
 export const APP_TAGLINE = "By the BGCites, for the BGCites";
 export const BGC_NAME = "Bhawanipur Global Campus";
-export const BGC_HEX_M = "#400000";
-export const BGC_HEX_O = "#FF8000";
+export const BGC_EMAIL_DOMAINS = [ "@bhawanipurglobal.edu.in", "@nshm.edu.in" ];
+export const BGC_HEX_M = "#600000";
+export const BGC_HEX_O = "#FF6000";
 export const DEV_NAME = "Arnab Pal";
-export const GITHUB_REPOSITORY_URL = "https://github.com/learnabpal/MCA";
 
 export const UI_TEXTS = {
 	  subjects: "Select a subject to view its available resources.",

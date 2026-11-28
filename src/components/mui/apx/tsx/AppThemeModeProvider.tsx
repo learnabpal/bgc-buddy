@@ -1,10 +1,10 @@
 "use client";
 
-import { APP_NAME } from "@/app/AthenaeumMaster";
+import { APP_NAME, BGC_HEX_M, BGC_HEX_O } from "@/app/AthenaeumMaster";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
-import { amber, grey, common, deepOrange, green, lightBlue, teal, red, orange } from "@mui/material/colors";
+import { amber, common, deepOrange, green, grey, lightBlue, red } from "@mui/material/colors";
 import CssBaseline from "@mui/material/CssBaseline";
 import IconButton from "@mui/material/IconButton";
 import { alpha, createTheme, Theme, ThemeProvider } from "@mui/material/styles";
@@ -19,20 +19,20 @@ export type ThemeMode = "dark" | "light";
 
 const createAppTheme = (mode: ThemeMode): Theme => {
 	  const isDark = mode === "dark";
-	  const primary = orange[800];
-	  const secondary = red[900];
+	  const pri = BGC_HEX_O;
+	  const sec = BGC_HEX_M;
 	  return createTheme({
 			 palette: {
 					mode,
-					primary: { main: primary, contrastText: common.white },
-					secondary: { main: secondary, contrastText: common.white },
+					primary: { main: pri, contrastText: common.white },
+					secondary: { main: sec, contrastText: common.white },
 					success: { main: isDark ? green[400] : green[700] },
 					info: { main: isDark ? lightBlue[300] : lightBlue[800] },
 					warning: { main: isDark ? amber[300] : amber[800] },
-					error: { main: isDark ? deepOrange[300] : deepOrange[700] },
+					error: { main: isDark ? red[400] : red[800] },
 					background: { default: isDark ? common.black : grey[50], paper: isDark ? grey[900] : common.white },
 					text: { primary: isDark ? grey[100] : grey[900], secondary: isDark ? grey[300] : grey[700], disabled: grey[500] },
-					divider: isDark ? alpha(red[900], 0.2) : alpha(red[900], 0.15)
+					divider: isDark ? alpha(pri, 0.2) : alpha(pri, 0.15)
 			 },
 			 typography: {
 					fontFamily: `"Roboto", "Arial", sans-serif`,
@@ -54,10 +54,10 @@ const createAppTheme = (mode: ThemeMode): Theme => {
 			 },
 			 shape: { borderRadius: 3 },
 			 components: {
-					MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { backgroundImage: "none" } } },
-					MuiCard: { defaultProps: { variant: "outlined" }, styleOverrides: { root: { borderColor: alpha(isDark ? red[900] : red[900], 0.18), borderRadius: 18 } } },
-					MuiButton: { defaultProps: { variant: "contained" }, styleOverrides: { root: { textTransform: "none", fontWeight: 700, borderRadius: 10, padding: "9px 18px" } } },
-					MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 10 } } },
+					MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { backgroundImage: "none", borderRadius: 8 } } },
+					MuiCard: { defaultProps: { variant: "outlined" }, styleOverrides: { root: { borderColor: alpha(isDark ? sec : sec, 0.18), borderRadius: 16 } } },
+					MuiButton: { defaultProps: { variant: "contained" }, styleOverrides: { root: { textTransform: "none", fontWeight: 700, borderRadius: 8, padding: "9px 18px" } } },
+					MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 8 } } },
 					MuiChip: { styleOverrides: { root: { fontWeight: 700 } } }
 			 }
 	  });

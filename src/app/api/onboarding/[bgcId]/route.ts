@@ -13,10 +13,10 @@ export async function POST(request: NextRequest) {
 			 if ( /*NOT->*/ ! bgcId) throw "OnboardingNoBgcId";
 			 const { bgcIdNodeRef } = await invokeServerApp(request);
 			 const snapshot = await get(child(bgcIdNodeRef, bgcId));
-			 if (snapshot.exists()) return successResponse({ bgcId, obStatus: snapshot.val() as boolean | string });
+			 if (snapshot.exists()) return successResponse({ bgcId, obState: snapshot.val() as boolean | string });
 			 else throw "OnboardingDisallowedBGCId";
 	  } catch (error) {
-			 return errorOccurred(error, { bgcId: null, obStatus: null });
+			 return errorOccurred(error, { bgcId: null, obState: null });
 	  }
 	  
 }

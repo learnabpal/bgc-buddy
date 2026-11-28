@@ -17,7 +17,7 @@ export type Status = "SUCCESS" | "FAILURE" | "ERROR";
 export type ApiStatus = { status: Status, message: string }
 
 const p_onboarding = (path: string) => `onboarding/${ path }`;
-export const bridgeOnboarding = (bgcId: string): Promise<AxiosResponse<BgcId & { obStatus: boolean | string } & ApiStatus>> => {
+export const bridgeOnboarding = (bgcId: string): Promise<AxiosResponse<BgcId & { obState: boolean | string } & ApiStatus>> => {
 	  if ( /*NOT->*/ ! bgcId) return;
 	  return api.post(p_onboarding(bgcId), { bgcId });
 };

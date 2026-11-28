@@ -5,13 +5,13 @@ import type { AssetKey, AssetType, AthAsset, AthBuilderMeta, BgcId, DownloadType
 import { APP_NAME, ASSET_MAP, ASSET_TYPES, DL_TYPES, EXTS, MAX_FILE_BYTES, MAX_FILE_MB } from "@/app/AthenaeumMaster";
 import { getCourseSubs, SubKey } from "@/app/BgcMaster";
 import DevMarkdown from "@/app/DevMarkdown";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useWipView } from "@/components/mui/apx/tsx/WiPView";
 import { AthAssetUploadResult, bridgeAdminAddNewBuilder, bridgeAdminCheck, bridgeOnboardingBuilderMetaGET, bridgePushAsset, bridgeUploadFiles } from "@/firebase/Bridge";
 import { useFirebaseAccountModifiers, useFirebaseUid } from "@/firebase/FirebaseApp";
 import AddIcon from "@mui/icons-material/Add";
 import ContentCopyOutlined from "@mui/icons-material/ContentCopyOutlined";
 import DeleteIcon from "@mui/icons-material/Delete";
-import GoogleIcon from "@mui/icons-material/Google";
 import { Box, Button, Chip, IconButton, Paper, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import "@uiw/react-markdown-preview/markdown.css";
 import "@uiw/react-md-editor/markdown-editor.css";
@@ -467,7 +467,7 @@ function AdminView() {
 
 export default function BuilderPage() {
 	  const uid = useFirebaseUid();
-	  const { signInWithGoogle, signOut } = useFirebaseAccountModifiers();
+	  const { signOut } = useFirebaseAccountModifiers();
 	  const [ builderMeta, setBuilderMeta ] = React.useState<AthBuilderMeta>(undefined);
 	  
 	  React.useEffect(() => {
@@ -485,7 +485,7 @@ export default function BuilderPage() {
 	  
 	  if ( /*NOT->*/ ! uid) return (
 				 <Stack spacing={ 1 } sx={ { height: "100vh", mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 360 } justifyContent={ "center" }>
-						<Button variant={ "contained" } fullWidth onClick={ () => signInWithGoogle() } startIcon={ <GoogleIcon/> }>{ "Sign-In with Google" }</Button>
+						<GoogleSignInButton/>
 				 </Stack>
 	  );
 	  
