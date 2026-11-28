@@ -1,9 +1,11 @@
 "use client";
 import { APP_NAME, APP_TAGLINE, AppIcon, BGC_HEX_O, BGC_NAME, DEV_NAME, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
 import { AppThemeModeToggleButton } from "@/components/mui/apx/tsx/AppThemeModeProvider";
+import { useFirebaseAccountModifiers, useFirebaseUid } from "@/firebase/FirebaseApp";
 import CloseOutlined from "@mui/icons-material/CloseOutlined";
+import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
 import MenuOutlined from "@mui/icons-material/MenuOutlined";
-import { AppBar, Box, Container, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Stack, Toolbar, Typography } from "@mui/material";
+import { AppBar, Box, Container, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,6 +31,8 @@ export function Branding({ showAppName = true, showAppLogo = true }) {
 export default function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	  const pathname = usePathname();
 	  const theme = useTheme();
+	  const uid = useFirebaseUid();
+	  const { signOut } = useFirebaseAccountModifiers();
 	  const [ menuOpen, setMenuOpen ] = React.useState(false);
 	  return (
 				 <Box sx={ { minHeight: "100vh", bgcolor: "background.default", color: "text.primary" } }>
@@ -40,9 +44,18 @@ export default function PublicLayout({ children }: Readonly<{ children: React.Re
 									 <Toolbar sx={ { minHeight: 64, px: 2, py: 1, gap: 2 } }>
 											<Branding/>
 											<Box sx={ { flexGrow: 1 } }/>
-											<IconButton sx={ { p: 0 } } aria-label={ "Open navigation menu" } onClick={ () => setMenuOpen(true) } color={ "inherit" }>
-												  <MenuOutlined/>
-											</IconButton>
+											{ uid && (
+													  <Tooltip title={ "Sign out" }>
+															 <IconButton aria-label={ "Sign out" } sx={ { p: 0 } } onClick={ () => signOut() } color={ "inherit" }>
+																	<LogoutOutlined/>
+															 </IconButton>
+													  </Tooltip>
+											) }
+											<Tooltip title={ "Open menu" }>
+												  <IconButton aria-label={ "Open menu" } sx={ { p: 0 } } onClick={ () => setMenuOpen(true) } color={ "inherit" }>
+														 <MenuOutlined/>
+												  </IconButton>
+											</Tooltip>
 									 </Toolbar>
 							  </Container>
 						</AppBar>
