@@ -1,7 +1,7 @@
 "use client";
 
 import { BGC_EMAIL_DOMAINS } from "@/app/AthenaeumMaster";
-import { CrsKey, getCourseSets, getCourseSubs, SubKey } from "@/app/BgcMaster";
+import { CrsKey, getCourseSets } from "@/app/BgcMaster";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { bridgeOnboarding, bridgeOnboardingBuilderMetaPOST } from "@/firebase/Bridge";
 import { useFirebaseUid } from "@/firebase/FirebaseApp";
