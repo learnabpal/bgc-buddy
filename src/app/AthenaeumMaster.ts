@@ -29,8 +29,6 @@ export type AssetKey = keyof typeof ASSET_MAP;
 export const subject = "subject", content = "content", download = "download";
 export const ASSET_TYPES = [ content, download ] as const;
 export type AssetType = typeof ASSET_TYPES[ number ];
-export type AthBuilderContrib = Partial<Record<AssetType, number>>;
-
 
 export type BgcId = { bgcId: string }
 type AthKeys = { sub: SubKey, ast: AssetKey };
@@ -41,6 +39,7 @@ export type AthAsset = AthKeys & BgcId & { title: string, src: string };
 export type AthRtdbMap = { [subject]: Partial<Record<SubKey, Record<AssetType, { [fs_key: string]: string }>>> };
 
 export type AthBuilderMeta = { crs: CrsKey, spcl?: SpclKey, email: string, nick: string } & BgcId
+export type AthBuilderContrib = Partial<Record<AssetType, number>>;
 
 export {
 	  AppIcon, ArrowBackRoundedIcon, ArrowForwardRoundedIcon, DownloadIcon, FileIcon, FullscreenIcon, GitHubIcon, MenuBookOutlinedIcon, PictureAsPdfOutlinedIcon
