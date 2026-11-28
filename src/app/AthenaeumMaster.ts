@@ -29,7 +29,7 @@ export type AssetKey = keyof typeof ASSET_MAP;
 export const subject = "subject", content = "content", download = "download";
 export const ASSET_TYPES = [ content, download ] as const;
 export type AssetType = typeof ASSET_TYPES[ number ];
-export type AthContrib = Partial<Record<AssetType, number>>;
+export type AthBuilderContrib = Partial<Record<AssetType, number>>;
 
 
 export type BgcId = { bgcId: string }
@@ -87,7 +87,7 @@ export const pathJoiner = (...str: string[]) => str.map(s => s.trim()).filter(Bo
 const KEY_DTF = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS").withLocale(Locale.ENGLISH);
 export const buildKey = (ldt = LocalDateTime.now()) => KEY_DTF.format(ldt);
 
-export const leveller = (contrib: AthContrib = {}) => {
+export const leveller = (contrib: AthBuilderContrib = {}) => {
 	  const total = ASSET_TYPES.reduce((sum, assetType) => sum + Math.max(0, contrib[assetType] || 0), 0);
 	  let level = 1;
 	  let required = Math.ceil(Math.log2(level + 1) * 3);

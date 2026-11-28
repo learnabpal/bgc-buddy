@@ -1,7 +1,7 @@
 "use client";
 
 import { Branding } from "@/app/(public)/layout";
-import type { AssetKey, AssetType, AthAsset, AthBuilderMeta, AthContrib, BgcId, DownloadType } from "@/app/AthenaeumMaster";
+import type { AssetKey, AssetType, AthAsset, AthBuilderMeta, AthBuilderContrib, BgcId, DownloadType } from "@/app/AthenaeumMaster";
 import { APP_NAME, ASSET_MAP, ASSET_TYPES, DL_TYPES, EXTS, MAX_FILE_BYTES, MAX_FILE_MB } from "@/app/AthenaeumMaster";
 import { getCourseSubs, SubKey } from "@/app/BgcMaster";
 import DevMarkdown from "@/app/DevMarkdown";
@@ -495,7 +495,7 @@ function AdminView() {
 export default function BuilderPage() {
 	  const uid = useFirebaseUid();
 	  const { signOut } = useFirebaseAccountModifiers();
-	  const [ builderMeta, setBuilderMeta ] = React.useState<AthBuilderMeta & AthContrib>(undefined);
+	  const [ builderMeta, setBuilderMeta ] = React.useState<AthBuilderMeta & AthBuilderContrib>(undefined);
 	  
 	  React.useEffect(() => {
 			 if (uid) {
