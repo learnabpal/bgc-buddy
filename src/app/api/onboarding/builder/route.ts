@@ -1,4 +1,4 @@
-import { AthBuilderMeta } from "@/app/AthenaeumMaster";
+import { AthBuilderContrib, AthBuilderMeta } from "@/app/AthenaeumMaster";
 import { errorOccurred, successResponse } from "@/firebase/Bridge";
 import { invokeServerApp } from "@/firebase/FirebaseApp";
 import { child, get, set, update } from "@firebase/database";
@@ -24,12 +24,14 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
 	  try {
-			 const { builderMetaNodeRef, uid } = await invokeServerApp(request);
+			 const { builderContribNodeRef, builderMetaNodeRef, uid } = await invokeServerApp(request);
 			 if ( /*NOT->*/ ! uid) throw "OnboardingBuilderNotAuthenticated";
 			 const snapshot = await get(child(builderMetaNodeRef, uid));
 			 if (snapshot.exists()) {
 					const meta = snapshot.val() as AthBuilderMeta;
-					return successResponse(meta);
+					const contribSnapshot = await get(child(builderContribNodeRef, meta.bgcId));
+					const contrib = contribSnapshot.exists() ? contribSnapshot.val() as AthBuilderContrib : {};
+					return successResponse({ ...meta, ...contrib });
 			 }
 			 throw "OnboardingBuilderNoData";
 	  } catch (error) {

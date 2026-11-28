@@ -1,4 +1,4 @@
-import { AssetType, AthAsset, AthBuilderMeta, AthRtdbMap, BgcId, pathJoiner, subject } from "@/app/AthenaeumMaster";
+import { AssetType, AthAsset, AthBuilderContrib, AthBuilderMeta, AthRtdbMap, BgcId, pathJoiner, subject } from "@/app/AthenaeumMaster";
 import { SubKey } from "@/app/BgcMaster";
 import { api } from "@/firebase/FirebaseApp";
 import { AxiosResponse } from "axios";
@@ -26,7 +26,7 @@ export const bridgeOnboardingBuilderMetaPOST = (meta: AthBuilderMeta): Promise<A
 	  if ( /*NOT->*/ ! meta.bgcId || /*NOT->*/ ! meta.crs ||  /*NOT->*/ ! meta.email) return;
 	  return api.post(p_onboarding("builder"), meta);
 };
-export const bridgeOnboardingBuilderMetaGET = (): Promise<AxiosResponse<AthBuilderMeta & ApiStatus>> => {
+export const bridgeOnboardingBuilderMetaGET = (): Promise<AxiosResponse<AthBuilderMeta & AthBuilderContrib & ApiStatus>> => {
 	  return api.get(p_onboarding("builder"));
 };
 

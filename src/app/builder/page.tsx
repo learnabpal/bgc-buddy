@@ -1,9 +1,8 @@
 "use client";
 
-import { Branding } from "@/app/(public)/layout";
 import type { AssetKey, AssetType, AthAsset, AthBuilderMeta, AthBuilderContrib, BgcId, DownloadType } from "@/app/AthenaeumMaster";
-import { APP_NAME, ASSET_MAP, ASSET_TYPES, DL_TYPES, EXTS, MAX_FILE_BYTES, MAX_FILE_MB } from "@/app/AthenaeumMaster";
-import { getCourseSubs, SubKey } from "@/app/BgcMaster";
+import { ASSET_MAP, ASSET_TYPES, DL_TYPES, EXTS, leveller, MAX_FILE_BYTES, MAX_FILE_MB } from "@/app/AthenaeumMaster";
+import { COURSES, getCourseSubs, SPCL_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown from "@/app/DevMarkdown";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useWipView } from "@/components/mui/apx/tsx/WiPView";
@@ -88,6 +87,32 @@ const handleFilesValidate = (files: FileList | File[], onValidated: (files: File
 
 const CONTENT_MODES = [ "paste", "author" ] as const;
 type ContentMode = typeof CONTENT_MODES[ number ];
+
+
+function BuilderProfile({ meta }: { meta: AthBuilderMeta & AthBuilderContrib }) {
+	  const course = COURSES[meta.crs].titles.full;
+	  const specialisation = meta.spcl ? SPCL_MAP[meta.spcl] : undefined;
+	  const level = leveller(meta);
+	  return (
+				 <Paper variant={ "outlined" } sx={ { p: 2 } }>
+						<Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } alignItems={ { sm: "center" } } justifyContent={ "space-between" }>
+							  <Stack spacing={ 0.25 }>
+									 <Typography variant={ "h6" } color={ "primary" }>{ meta.nick || meta.email }</Typography>
+									 <Typography variant={ "body2" } color={ "text.secondary" }>{ meta.email }</Typography>
+									 <Typography variant={ "body2" } color={ "text.secondary" }>{ meta.bgcId }</Typography>
+							  </Stack>
+							  <Stack spacing={ 0.25 }>
+									 <Typography variant={ "body2" }>{ course }</Typography>
+									 { specialisation && <Typography variant={ "body2" } color={ "text.secondary" }>{ specialisation }</Typography> }
+							  </Stack>
+							  <Stack spacing={ 0.25 } alignItems={ { sm: "flex-end" } }>
+									 <Typography variant={ "h6" }>{ `Level ${ level }` }</Typography>
+									 <Typography variant={ "body2" } color={ "text.secondary" }>{ `Content ${ meta.content || 0 } · Downloads ${ meta.download || 0 }` }</Typography>
+							  </Stack>
+						</Stack>
+				 </Paper>
+	  );
+}
 
 
 function BuilderForms({ meta }: { meta: AthBuilderMeta }) {
@@ -484,10 +509,12 @@ function AdminView() {
 	  return (
 				 <>
 						<WiPView/>
-						<Stack spacing={ 3 }>
-							  <TextField label={ "BGC Id" } value={ newId.bgcId } onChange={ event => setNewId(({ bgcId: event.target.value })) }/>
-							  <Button variant={ "contained" } disabled={ invalidId } onClick={ handleNew }>{ "Add New BGC Id" }</Button>
-						</Stack>
+						<Paper variant={ "outlined" } sx={ { p: { xs: 2, md: 3 } } }>
+							  <Stack spacing={ 3 }>
+									 <TextField label={ "BGC Id" } value={ newId.bgcId } onChange={ event => setNewId(({ bgcId: event.target.value })) }/>
+									 <Button variant={ "contained" } disabled={ invalidId } onClick={ handleNew }>{ "Add New BGC Id" }</Button>
+							  </Stack>
+						</Paper>
 				 </>
 	  );
 }
@@ -518,17 +545,8 @@ export default function BuilderPage() {
 	  
 	  if (uid && builderMeta) return (
 				 <Stack spacing={ 3 } sx={ { mx: "auto", p: { xs: 2, sm: 3 } } }>
-						<Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } alignSelf={ "center" } alignItems={ "center" }>
-							  <Branding showAppName={ false }/>
-							  <Stack alignItems={ { xs: "center", sm: "flex-start" } }>
-									 <Typography variant={ "h4" } color={ "primary" }>{ APP_NAME + " Builder" }</Typography>
-									 <Typography variant={ "body1" } color={ "text.secondary" }>{ builderMeta.email }</Typography>
-									 <Typography variant={ "body1" } color={ "text.secondary" }>{ builderMeta.bgcId }</Typography>
-							  </Stack>
-						</Stack>
-						<Paper variant={ "outlined" } sx={ { p: { xs: 2, md: 3 } } }>
-							  <AdminView/>
-						</Paper>
+						<BuilderProfile meta={ builderMeta }/>
+						<AdminView/>
 						<Paper variant={ "outlined" } sx={ { p: { xs: 2, md: 3 } } }>
 							  <BuilderForms meta={ builderMeta }/>
 						</Paper>
