@@ -56,7 +56,7 @@ const createAppTheme = (mode: ThemeMode): Theme => {
 			 components: {
 					MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { backgroundImage: "none", borderRadius: 8 } } },
 					MuiCard: { defaultProps: { variant: "outlined" }, styleOverrides: { root: { borderColor: alpha(isDark ? sec : sec, 0.18), borderRadius: 16 } } },
-					MuiButton: { defaultProps: { variant: "contained" }, styleOverrides: { root: { textTransform: "none", fontWeight: 700, borderRadius: 8, padding: "9px 18px" } } },
+					MuiButton: { defaultProps: { variant: "contained", color: "secondary", sx: { color: "primary.main" } }, styleOverrides: { root: { textTransform: "none", fontWeight: 700, borderRadius: 8, padding: "9px 18px" } } },
 					MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 8 } } },
 					MuiChip: { styleOverrides: { root: { fontWeight: 700 } } }
 			 }

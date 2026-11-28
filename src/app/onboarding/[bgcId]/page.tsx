@@ -53,7 +53,7 @@ export default function OnboardingPage() {
 	  };
 	  
 	  if (uid) return (
-				 <Stack spacing={ 1 } sx={ { height: "100vh", mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
+				 <Stack spacing={ 3 } sx={ { height: "100vh", mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
 						<Box>
 							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Course *" }</Typography>
 							  <Stack direction={ "row" } spacing={ 1 } useFlexGap flexWrap={ "wrap" }>

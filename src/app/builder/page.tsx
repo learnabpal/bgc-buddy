@@ -248,7 +248,7 @@ function BuilderForms({ meta }: { meta: AthBuilderMeta }) {
 							  
 							  {/* Mode-Specific Forms */ }
 							  { assetType === "content" && (
-										 <Stack spacing={ 2.5 }>
+										 <Stack spacing={ 2 }>
 												<Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Title *" }</Typography>
 												<TextField
 														  value={ contentTitle }
@@ -310,7 +310,7 @@ function BuilderForms({ meta }: { meta: AthBuilderMeta }) {
 							  ) }
 							  
 							  { assetType === "download" && (
-										 <Stack spacing={ 2.5 }>
+										 <Stack spacing={ 2 }>
 												<Box sx={ { display: "flex", justifyContent: "center", mb: 1 } }>
 													  <ToggleButtonGroup
 																 value={ downloadType }
