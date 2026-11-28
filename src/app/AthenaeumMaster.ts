@@ -40,7 +40,7 @@ export type AthAsset = AthKeys & BgcId & { title: string, src: string };
 // RTDb will hold the map of firestore 'content' and 'download' keys to their titles.
 export type AthRtdbMap = { [subject]: Partial<Record<SubKey, Record<AssetType, { [fs_key: string]: string }>>> };
 
-export type AthBuilderMeta = { crs: CrsKey, spcl?: SpclKey, email: string } & BgcId
+export type AthBuilderMeta = { crs: CrsKey, spcl?: SpclKey, email: string, nick: string } & BgcId
 
 
 export {

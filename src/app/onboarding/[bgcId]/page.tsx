@@ -42,12 +42,13 @@ export default function OnboardingPage() {
 	  
 	  const [ crsKey, setCrsKey ] = React.useState<CrsKey>("");
 	  const [ bgcEmail, setBgcEmail ] = React.useState("");
-	  const invalid =  /*NOT->*/ ! crsKey || /*NOT->*/ ! BGC_EMAIL_DOMAINS.some(suffix => bgcEmail.includes(suffix));
+	  const [ nick, setNick ] = React.useState("");
+	  const invalid =  /*NOT->*/ ! crsKey || /*NOT->*/ ! BGC_EMAIL_DOMAINS.some(suffix => bgcEmail.includes(suffix)) || /*NOT->*/ ! nick.trim();
 	  
 	  if (invalidBgcId) return;
 	  const onboard = () => {
 			 if (invalid) return;
-			 bridgeOnboardingBuilderMetaPOST({ crs: crsKey, email: bgcEmail, bgcId }).then(
+			 bridgeOnboardingBuilderMetaPOST({ crs: crsKey, email: bgcEmail, nick: nick.trim(), bgcId }).then(
 						value => value.data.status === "SUCCESS" && toBuilder()
 			 );
 	  };
@@ -72,6 +73,10 @@ export default function OnboardingPage() {
 						<Box>
 							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "BGC Email *" }</Typography>
 							  <TextField inputMode={ "email" } value={ bgcEmail } onChange={ (e) => setBgcEmail(e.target.value) } fullWidth required/>
+						</Box>
+						<Box>
+							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Nickname *" }</Typography>
+							  <TextField value={ nick } onChange={ (e) => setNick(e.target.value) } fullWidth required/>
 						</Box>
 						<Button variant={ "contained" } fullWidth onClick={ () => onboard() } disabled={ invalid }>{ "Onboard" }</Button>
 				 </Stack>
