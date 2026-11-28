@@ -29,6 +29,18 @@ export type AssetKey = keyof typeof ASSET_MAP;
 export const subject = "subject", content = "content", download = "download";
 export const ASSET_TYPES = [ content, download ] as const;
 export type AssetType = typeof ASSET_TYPES[ number ];
+export type AthContrib = Partial<Record<AssetType, number>>;
+
+export const leveller = (contrib: AthContrib = {}) => {
+	  const total = ASSET_TYPES.reduce((sum, assetType) => sum + Math.max(0, contrib[assetType] || 0), 0);
+	  let level = 1;
+	  let required = Math.ceil(Math.log2(level + 1) * 3);
+	  while (total >= required) {
+			 level += 1;
+			 required += Math.ceil(Math.log2(level + 1) * 3);
+	  }
+	  return level;
+};
 
 export type BgcId = { bgcId: string }
 type AthKeys = { sub: SubKey, ast: AssetKey };

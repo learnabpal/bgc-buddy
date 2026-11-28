@@ -16,6 +16,17 @@
 						  ".write": "auth !== null && auth.uid === $uid"
 					}
 			 },
+			 "BUILDER_CONTRIB": {
+					"$bgcId": {
+						  ".read": "auth !== null",
+						  "content": {
+								 ".write": "auth !== null && root.child('BUILDER_META').child(auth.uid).child('bgcId').val() === $bgcId"
+						  },
+						  "download": {
+								 ".write": "auth !== null && root.child('BUILDER_META').child(auth.uid).child('bgcId').val() === $bgcId"
+						  }
+					}
+			 },
 			 "subject": {
 					"$sub": {
 						  ".read": "auth !== null",
