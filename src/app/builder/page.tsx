@@ -89,25 +89,26 @@ const CONTENT_MODES = [ "paste", "author" ] as const;
 type ContentMode = typeof CONTENT_MODES[ number ];
 
 
-function BuilderProfile({ meta }: { meta: AthBuilder }) {
-	  const course = meta.crs && COURSES[meta.crs].titles.full;
-	  const specialisation = meta.spcl ? SPCL_MAP[meta.spcl] : undefined;
-	  const level = leveller(meta);
+function BuilderProfile({ builder }: { builder: AthBuilder }) {
+	  const course = builder.crs && COURSES[builder.crs].titles.full;
+	  const specialisation = builder.spcl ? SPCL_MAP[builder.spcl] : undefined;
+	  const level = leveller(builder);
 	  return (
-				 <Paper variant={ "outlined" } sx={ { p: 2 } }>
-						<Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } alignItems={ { sm: "center" } } justifyContent={ "space-between" }>
-							  <Stack spacing={ 0.25 }>
-									 <Typography variant={ "h6" } color={ "primary" }>{ meta.nick || meta.email }</Typography>
-									 <Typography variant={ "body2" } color={ "text.secondary" }>{ meta.email }</Typography>
-									 <Typography variant={ "body2" } color={ "text.secondary" }>{ meta.bgcId }</Typography>
+				 <Paper variant={ "outlined" } sx={ { p: 2, backgroundColor: "secondary.main" } }>
+						<Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } justifyContent={ "space-between" }>
+							  <Stack>
+									 <Typography variant={ "h4" } color={ "primary" }>{ builder.nick || builder.email }</Typography>
+									 <Typography variant={ "body2" }>{ builder.email }</Typography>
+									 <Typography variant={ "body2" }>{ builder.bgcId }</Typography>
+									 { course && <Stack spacing={ 0.25 }>
+											<Typography variant={ "body2" }>{ course }</Typography>
+											{ specialisation && <Typography variant={ "body2" }>{ specialisation }</Typography> }
+									 </Stack> }
 							  </Stack>
-							  { course && <Stack spacing={ 0.25 }>
-									 <Typography variant={ "body2" }>{ course }</Typography>
-									 { specialisation && <Typography variant={ "body2" } color={ "text.secondary" }>{ specialisation }</Typography> }
-							  </Stack> }
-							  <Stack spacing={ 0.25 } alignItems={ { sm: "flex-end" } }>
-									 <Typography variant={ "h6" }>{ `Level ${ level }` }</Typography>
-									 <Typography variant={ "body2" } color={ "text.secondary" }>{ `Content ${ meta.content || 0 } · Downloads ${ meta.download || 0 }` }</Typography>
+							  <Stack alignItems={ { sm: "flex-end" } }>
+									 <Typography variant={ "h4" } color={ "primary" }>{ `Level ${ level }` }</Typography>
+									 <Typography variant={ "h6" }>{ `Content ${ builder.content || 0 }` }</Typography>
+									 <Typography variant={ "h6" }>{ `Downloads ${ builder.download || 0 }` }</Typography>
 							  </Stack>
 						</Stack>
 				 </Paper>
@@ -513,7 +514,7 @@ function AdminView() {
 						<Paper variant={ "outlined" } sx={ { p: { xs: 2, md: 3 } } }>
 							  <Stack spacing={ 3 }>
 									 <TextField label={ "BGC Id" } value={ newId.bgcId } onChange={ event => setNewId(({ ...newId, bgcId: event.target.value })) }/>
-									 <ToggleButtonGroup exclusive value={ newId.role } onChange={ (_, role) => role && setNewId({ ...newId, role }) }>
+									 <ToggleButtonGroup color={ "primary" } sx={ { alignSelf: "center" } } exclusive value={ newId.role } onChange={ (_, role) => role && setNewId({ ...newId, role }) }>
 											<ToggleButton value={ "student" }>{ "Student" }</ToggleButton>
 											<ToggleButton value={ "faculty" }>{ "Faculty" }</ToggleButton>
 									 </ToggleButtonGroup>
@@ -550,7 +551,7 @@ export default function BuilderPage() {
 	  
 	  if (uid && builderMeta) return (
 				 <Stack spacing={ 3 } sx={ { mx: "auto", p: { xs: 2, sm: 3 } } }>
-						<BuilderProfile meta={ builderMeta }/>
+						<BuilderProfile builder={ builderMeta }/>
 						<AdminView/>
 						<Paper variant={ "outlined" } sx={ { p: { xs: 2, md: 3 } } }>
 							  <BuilderForms meta={ builderMeta }/>
