@@ -95,15 +95,17 @@ export const pathJoiner = (...str: string[]) => str.map(s => s.trim()).filter(Bo
 const KEY_DTF = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS").withLocale(Locale.ENGLISH);
 export const buildKey = (ldt = LocalDateTime.now()) => KEY_DTF.format(ldt);
 
+
 export const leveller = (contrib: Partial<AthBuilder> = {}) => {
+	  const lvlreq = (level: number) => Math.ceil(Math.log2(level + 1) * 3);
 	  const total = ASSET_TYPES.reduce((sum, assetType) => sum + Math.max(0, contrib[assetType] || 0), 0);
 	  let level = 1;
-	  let required = Math.ceil(Math.log2(level + 1) * 3);
-	  while (total >= required) {
+	  let nextAt = lvlreq(level);
+	  while (total >= nextAt) {
 			 level += 1;
-			 required += Math.ceil(Math.log2(level + 1) * 3);
+			 nextAt += lvlreq(level);
 	  }
-	  return level;
+	  return { level, nextAt };
 };
 
 export const cachefy = <T, >(map: typeof content | typeof subject, def: T, ...paths: string[]) => {

@@ -96,7 +96,7 @@ function BuilderProfile({ builder }: { builder: AthBuilder }) {
 	  const { signOut } = useFirebaseAccountModifiers();
 	  const course = builder.crs && COURSES[builder.crs].titles.full;
 	  const specialisation = builder.spcl ? SPCL_MAP[builder.spcl] : undefined;
-	  const level = leveller(builder);
+	  const { level, nextAt } = leveller(builder);
 	  return (
 				 <Paper variant={ "outlined" } sx={ { p: 2, backgroundColor: "secondary.main" } }>
 						{/* <Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } justifyContent={ "space-between" }>
@@ -115,9 +115,10 @@ function BuilderProfile({ builder }: { builder: AthBuilder }) {
 									 <Typography variant={ "h6" }>{ `Downloads ${ builder.download || 0 }` }</Typography>
 							  </Stack>
 						</Stack>*/ }
-						<Stack alignItems={ "center" }>
+						<Stack alignItems={ "center" } textAlign={ "center" }>
 							  <Typography variant={ "h4" } color={ "primary" }>{ builder.nick || builder.email }</Typography>
 							  <Typography variant={ "h6" } color={ "primary" }>{ `Level ${ level }` }</Typography>
+							  <Typography variant={ "h6" } fontSize={ 12 } sx={ { opacity: 0.75 } }>{ `Next level at ${ nextAt } contributions` }</Typography>
 							  <Typography variant={ "h6" } fontSize={ 12 }>{ `Contents ${ builder.content || 0 }` }</Typography>
 							  <Typography variant={ "h6" } fontSize={ 12 }>{ `Downloads ${ builder.download || 0 }` }</Typography>
 						</Stack>
