@@ -23,6 +23,7 @@ import React from "react";
 const GEN_AI_PROMPT = `Generate structured educational Markdown content. Follow these rules strictly:
 
 - Use proper Markdown headings, paragraphs, bold, italics, lists and tables.
+- Use UK spellings all throughout the content.
 - Inline mathematics: use \`\\( ... \\)\` exclusively.
 - Display mathematics: use \`\\[ ... \\]\` exclusively, with delimiters on separate lines.
 - Never use \`$\` or \`$$\` as mathematical delimiters.
