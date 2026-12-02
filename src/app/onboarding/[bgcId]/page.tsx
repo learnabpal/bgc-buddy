@@ -17,9 +17,9 @@ export default function OnboardingPage() {
 	  const { bgcId } = useParams();
 	  const router = useRouter();
 	  const toBuilder = () => router.replace("/builder");
-	  const [ allowed, setAllowed ] = React.useState(undefined);
-	  const [ onboarded, setOnboarded ] = React.useState(undefined);
-	  const [ role, setRole ] = React.useState<AthRole>(undefined);
+	  const [ allowed, setAllowed ] = React.useState();
+	  const [ onboarded, setOnboarded ] = React.useState();
+	  const [ role, setRole ] = React.useState<AthRole>();
 	  const uid = useFirebaseUid();
 	  const invalidBgcId = ( /*NOT->*/ ! bgcId || typeof bgcId !== "string");
 	  
@@ -45,19 +45,19 @@ export default function OnboardingPage() {
 	  const [ crsKey, setCrsKey ] = React.useState<CrsKey>("");
 	  const [ bgcEmail, setBgcEmail ] = React.useState("");
 	  const [ nick, setNick ] = React.useState("");
-	  const student = role === "student";
-	  const invalid =  /*NOT->*/ ! role || (student && /*NOT->*/ ! crsKey) || /*NOT->*/ ! BGC_EMAIL_DOMAINS.some(suffix => bgcEmail.includes(suffix)) || /*NOT->*/ ! nick.trim();
+	  const isStudent = role === "student";
+	  const invalid =  /*NOT->*/ ! role || (isStudent && /*NOT->*/ ! crsKey) || /*NOT->*/ ! BGC_EMAIL_DOMAINS.some(suffix => bgcEmail.includes(suffix)) || /*NOT->*/ ! nick.trim();
 	  
 	  if (invalidBgcId) return;
 	  const onboard = () => {
 			 if (invalid) return;
-			 bridgeOnboardingBuilderPOST({ ...(student ? { crs: crsKey } : {}), email: bgcEmail, nick: nick.trim(), bgcId, role })
+			 bridgeOnboardingBuilderPOST({ ...(isStudent ? { crs: crsKey } : {}), email: bgcEmail, nick: nick.trim(), bgcId, role })
 						.then(value => value.data.status === "SUCCESS" && toBuilder());
 	  };
 	  
 	  if (uid) return (
 				 <Stack spacing={ 3 } sx={ { mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
-						{ student && <Box>
+						{ isStudent && <Box>
 							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Course *" }</Typography>
 							  <Stack direction={ "row" } spacing={ 1 } useFlexGap flexWrap={ "wrap" }>
 									 { getCourseSets().map(([ alpha, value ]) => Object.entries(value).map(([ key, { titles } ]) =>
