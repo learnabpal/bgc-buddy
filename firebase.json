@@ -12,10 +12,11 @@
 					"firebase.json",
 					"**/.*"
 			 ],
-			 "rewrites": [
+			 "redirects": [
 					{
-						  "source": "**",
-						  "destination": "/index.html"
+						  "source": "/**",
+						  "destination": "https://app--bgc-buddy.us-central1.hosted.app",
+						  "type": 301
 					}
 			 ]
 	  }
