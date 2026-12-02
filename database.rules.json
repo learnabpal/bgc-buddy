@@ -4,26 +4,24 @@
 					".read": "auth.email === 'learnabpal@gmail.com' || auth.email === 'iamarnabpal@gmail.com' || auth.email === 'apxdgtl@gmail.com'",
 					".write": "auth.email === 'learnabpal@gmail.com' || auth.email === 'iamarnabpal@gmail.com' || auth.email === 'apxdgtl@gmail.com'"
 			 },
-			 "BGC_ID": {
-					"$bgcId": {
-						  ".read": true,
-						  ".write": "auth !== null"
-					}
-			 },
-			 "BUILDER_META": {
-					"$uid": {
-						  ".read": "auth !== null && auth.uid === $uid",
-						  ".write": "auth !== null && auth.uid === $uid"
-					}
-			 },
-			 "BUILDER_CONTRIB": {
+			 "BUILDERS": {
+					".indexOn": [
+						  "uid"
+					],
 					"$bgcId": {
 						  ".read": "auth !== null",
+						  ".write": "auth !== null && (auth.email === 'learnabpal@gmail.com' || auth.email === 'iamarnabpal@gmail.com' || auth.email === 'apxdgtl@gmail.com' || (data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid) || (!data.child('uid').exists() && data.child('role').exists() && newData.child('uid').val() === auth.uid))",
+						  "role": {
+								 ".validate": "(newData.val() === 'student' || newData.val() === 'faculty') && (!data.exists() || newData.val() === data.val())"
+						  },
+						  "uid": {
+								 ".validate": "(!data.exists() && newData.val() === auth.uid) || (data.exists() && newData.val() === data.val())"
+						  },
 						  "content": {
-								 ".write": "auth !== null && root.child('BUILDER_META').child(auth.uid).child('bgcId').val() === $bgcId"
+								 ".validate": "newData.isNumber() && newData.val() >= 0"
 						  },
 						  "download": {
-								 ".write": "auth !== null && root.child('BUILDER_META').child(auth.uid).child('bgcId').val() === $bgcId"
+								 ".validate": "newData.isNumber() && newData.val() >= 0"
 						  }
 					}
 			 },

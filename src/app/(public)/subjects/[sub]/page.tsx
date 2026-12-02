@@ -1,7 +1,7 @@
 "use client";
 
 import { Heading } from "@/app/(public)/layout";
-import { APP_NAME, ArrowBackRoundedIcon, type AthAsset, type AthRtdbMap, BGC_HEX_O, cachefy, content, download, DownloadIcon, FileIcon, FullscreenIcon, MenuBookOutlinedIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
+import { APP_NAME, ArrowBackRoundedIcon, type AthAsset, type AthBuilder, type AthRtdbMap, BGC_HEX_O, cachefy, content, download, DownloadIcon, FileIcon, FullscreenIcon, MenuBookOutlinedIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
 import { SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown, { ColourScheme } from "@/app/DevMarkdown";
 // import { ATHENAEUM_DEMO_CONTENT, ATHENAEUM_DEMO_DATA } from "@/app/dummy";
@@ -24,7 +24,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 	  const uid = useFirebaseUid();
 	  const [ contents, setContents ] = React.useState<Record<string, string>>({});
 	  const [ downloads, setDownloads ] = React.useState<Record<string, string>>({});
-	  const [ selectedContent, setSelectedContent ] = React.useState<AthAsset | null>(null);
+	  const [ selectedContent, setSelectedContent ] = React.useState<{ asset: AthAsset, builder: AthBuilder } | null>(null);
 	  const [ loading, setLoading ] = React.useState(true);
 	  
 	  React.useEffect(() => {
@@ -123,7 +123,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 							  <Grid container spacing={ 2 }>
 									 { Object.entries(contents).map(([ id, title ]) => (
 												<Grid key={ id } size={ { xs: 12, sm: 6, md: 4 } } sx={ { flexGrow: 1 } }>
-													  <Card variant={ "outlined" } sx={ { height: "100%", borderColor: selectedContent?.title === title ? "primary.main" : "divider" } }>
+													  <Card variant={ "outlined" } sx={ { height: "100%", borderColor: selectedContent?.asset.title === title ? "primary.main" : "divider" } }>
 															 <CardActionArea
 																		onClick={ () => {
 																			  // const selected = cachefy<AthAsset>("content", content, subject, id);
@@ -131,7 +131,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 																			  bridgeGetSubjectAsset(subject, content, id).then(
 																						 value => {
 																								const { status, asset } = value.data;
-																								if (status === "SUCCESS" && asset) setSelectedContent(asset);
+																								if (status === "SUCCESS" && asset && value.data.builder) setSelectedContent({ asset, builder: value.data.builder });
 																						 }
 																			  );
 																		} }
@@ -155,11 +155,11 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 			 { selectedContent && <Card variant={ "outlined" }>
 					<CardContent sx={ { p: { xs: 2, md: 3 } } }>
 						  <Stack sx={ { mb: 2 } }>
-								 <Typography variant={ "h5" } sx={ { color: ColourScheme.keyword.color } }>{ selectedContent.title }</Typography>
-								 { selectedContent.bgcId && <Typography variant={ "caption" } color={ "text.secondary" }>{ selectedContent.bgcId }</Typography> }
+								 <Typography variant={ "h5" } sx={ { color: ColourScheme.keyword.color } }>{ selectedContent.asset.title }</Typography>
+								 <Typography variant={ "caption" } color={ "text.secondary" }>{ `${ selectedContent.builder.nick || selectedContent.builder.email } · ${ selectedContent.builder.email } · ${ selectedContent.asset.bgcId }` }</Typography>
 						  </Stack>
 						  <Box sx={ { height: 2, width: "100%", backgroundColor: ColourScheme.keyword.color, borderRadius: 1 } }/>
-						  <DevMarkdown text={ selectedContent.src }/>
+						  <DevMarkdown text={ selectedContent.asset.src }/>
 					</CardContent>
 			 </Card> }
 	  </Stack>;

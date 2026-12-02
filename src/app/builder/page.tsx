@@ -1,12 +1,12 @@
 "use client";
 
-import type { AssetKey, AssetType, AthAsset, AthBuilderMeta, AthBuilderContrib, BgcId, DownloadType } from "@/app/AthenaeumMaster";
+import type { AssetKey, AssetType, AthAsset, AthBuilder, DownloadType } from "@/app/AthenaeumMaster";
 import { ASSET_MAP, ASSET_TYPES, DL_TYPES, EXTS, leveller, MAX_FILE_BYTES, MAX_FILE_MB } from "@/app/AthenaeumMaster";
-import { COURSES, getCourseSubs, SPCL_MAP, SubKey } from "@/app/BgcMaster";
+import { COURSES, getCourseSubs, SPCL_MAP, SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown from "@/app/DevMarkdown";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useWipView } from "@/components/mui/apx/tsx/WiPView";
-import { AthAssetUploadResult, bridgeAdminAddNewBuilder, bridgeAdminCheck, bridgeOnboardingBuilderMetaGET, bridgePushAsset, bridgeUploadFiles } from "@/firebase/Bridge";
+import { AthAssetUploadResult, bridgeAdminAddNewBuilder, bridgeAdminCheck, bridgeOnboardingBuilderGET, bridgePushAsset, bridgeUploadFiles } from "@/firebase/Bridge";
 import { useFirebaseAccountModifiers, useFirebaseUid } from "@/firebase/FirebaseApp";
 import AddIcon from "@mui/icons-material/Add";
 import ContentCopyOutlined from "@mui/icons-material/ContentCopyOutlined";
@@ -89,8 +89,8 @@ const CONTENT_MODES = [ "paste", "author" ] as const;
 type ContentMode = typeof CONTENT_MODES[ number ];
 
 
-function BuilderProfile({ meta }: { meta: AthBuilderMeta & AthBuilderContrib }) {
-	  const course = COURSES[meta.crs].titles.full;
+function BuilderProfile({ meta }: { meta: AthBuilder }) {
+	  const course = meta.crs && COURSES[meta.crs].titles.full;
 	  const specialisation = meta.spcl ? SPCL_MAP[meta.spcl] : undefined;
 	  const level = leveller(meta);
 	  return (
@@ -101,10 +101,10 @@ function BuilderProfile({ meta }: { meta: AthBuilderMeta & AthBuilderContrib }) 
 									 <Typography variant={ "body2" } color={ "text.secondary" }>{ meta.email }</Typography>
 									 <Typography variant={ "body2" } color={ "text.secondary" }>{ meta.bgcId }</Typography>
 							  </Stack>
-							  <Stack spacing={ 0.25 }>
+							  { course && <Stack spacing={ 0.25 }>
 									 <Typography variant={ "body2" }>{ course }</Typography>
 									 { specialisation && <Typography variant={ "body2" } color={ "text.secondary" }>{ specialisation }</Typography> }
-							  </Stack>
+							  </Stack> }
 							  <Stack spacing={ 0.25 } alignItems={ { sm: "flex-end" } }>
 									 <Typography variant={ "h6" }>{ `Level ${ level }` }</Typography>
 									 <Typography variant={ "body2" } color={ "text.secondary" }>{ `Content ${ meta.content || 0 } · Downloads ${ meta.download || 0 }` }</Typography>
@@ -115,8 +115,9 @@ function BuilderProfile({ meta }: { meta: AthBuilderMeta & AthBuilderContrib }) 
 }
 
 
-function BuilderForms({ meta }: { meta: AthBuilderMeta }) {
+function BuilderForms({ meta }: { meta: AthBuilder }) {
 	  const { crs, bgcId } = meta;
+	  const subjectPairs: [ SubKey, string ][] = crs ? getCourseSubs(crs) : Object.entries(SUB_MAP) as [ SubKey, string ][];
 	  const [ assetType, setAssetType ] = React.useState<AssetType>("content");
 	  const [ subKey, setSubKey ] = React.useState<SubKey>("");
 	  const [ astKey, setAstKey ] = React.useState<AssetKey>("");
@@ -243,7 +244,7 @@ function BuilderForms({ meta }: { meta: AthBuilderMeta }) {
 							  <Box>
 									 <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Subject *" }</Typography>
 									 <Stack direction={ "row" } spacing={ 1 } useFlexGap flexWrap={ "wrap" }>
-											{ getCourseSubs(crs).map(([ key, value ]) => (
+											{ subjectPairs.map(([ key, value ]) => (
 													  <Chip
 																 key={ key }
 																 label={ value }
@@ -481,7 +482,7 @@ function AdminView() {
 	  }, []);
 	  
 	  const { WiPView, open, close, setUi } = useWipView();
-	  const [ newId, setNewId ] = React.useState<BgcId>({ bgcId: "" });
+	  const [ newId, setNewId ] = React.useState<AthBuilder>({ bgcId: "", role: "student" });
 	  
 	  const invalidId = /*NOT->*/ ! newId?.bgcId;
 	  
@@ -496,7 +497,7 @@ function AdminView() {
 							  const { status } = value.data;
 							  if (status === "SUCCESS") {
 									 setUi("New BGC Id added successfully");
-									 setNewId({ bgcId: "" });
+									 setNewId({ bgcId: "", role: "student" });
 							  } else {
 									 setUi("Failed to add new BGC Id");
 							  }
@@ -511,7 +512,11 @@ function AdminView() {
 						<WiPView/>
 						<Paper variant={ "outlined" } sx={ { p: { xs: 2, md: 3 } } }>
 							  <Stack spacing={ 3 }>
-									 <TextField label={ "BGC Id" } value={ newId.bgcId } onChange={ event => setNewId(({ bgcId: event.target.value })) }/>
+									 <TextField label={ "BGC Id" } value={ newId.bgcId } onChange={ event => setNewId(({ ...newId, bgcId: event.target.value })) }/>
+									 <ToggleButtonGroup exclusive value={ newId.role } onChange={ (_, role) => role && setNewId({ ...newId, role }) }>
+											<ToggleButton value={ "student" }>{ "Student" }</ToggleButton>
+											<ToggleButton value={ "faculty" }>{ "Faculty" }</ToggleButton>
+									 </ToggleButtonGroup>
 									 <Button variant={ "contained" } disabled={ invalidId } onClick={ handleNew }>{ "Add New BGC Id" }</Button>
 							  </Stack>
 						</Paper>
@@ -522,11 +527,11 @@ function AdminView() {
 export default function BuilderPage() {
 	  const uid = useFirebaseUid();
 	  const { signOut } = useFirebaseAccountModifiers();
-	  const [ builderMeta, setBuilderMeta ] = React.useState<AthBuilderMeta & AthBuilderContrib>(undefined);
+	  const [ builderMeta, setBuilderMeta ] = React.useState<AthBuilder>(undefined);
 	  
 	  React.useEffect(() => {
 			 if (uid) {
-					bridgeOnboardingBuilderMetaGET().then(
+					bridgeOnboardingBuilderGET().then(
 							  value => {
 									 const { status, message, ...meta } = value.data;
 									 if (status === "SUCCESS") {

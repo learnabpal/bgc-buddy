@@ -110,14 +110,11 @@ const SHARDS_COLLECTION = "SHARDS";
 const SHARD_PREFIX = "SHARD";
 
 const ADMIN_NODE = "ADMIN";
-const BGC_ID_NODE = "BGC_ID";
-const BUILDER_META_NODE = "BUILDER_META";
-const BUILDER_CONTRIB_NODE = "BUILDER_CONTRIB";
+const BUILDERS_NODE = "BUILDERS";
 
 
 export {
 	  // RTDB_ROOT_REF, FIRESTORE_ROOT_REF, STORAGE_ROOT_REF,
-	  // BGC_ID_NODE
 };
 
 
@@ -144,9 +141,7 @@ const invokeServerApp = (request?: NextRequest) => {
 			 const storageRoot = getStorage(firebaseServerApp);
 			 
 			 const adminNodeRef = child(rtdbRoot, ADMIN_NODE);
-			 const bgcIdNodeRef = child(rtdbRoot, BGC_ID_NODE);
-			 const builderMetaNodeRef = child(rtdbRoot, BUILDER_META_NODE);
-			 const builderContribNodeRef = child(rtdbRoot, BUILDER_CONTRIB_NODE);
+			 const buildersNodeRef = child(rtdbRoot, BUILDERS_NODE);
 			 const createSubjectNodeRef = (sub: SubKey, assetType: AssetType) => child(rtdbRoot, pathJoiner(subject, sub, assetType));
 			 const createAssetCollectionRef = (assetType: AssetType) => collection(firestoreRoot, assetType);
 			 const createStorageRef = (path: string) => storageRef(storageRoot, path);
@@ -155,7 +150,7 @@ const invokeServerApp = (request?: NextRequest) => {
 					uid: user?.uid,
 					email: user?.email,
 					adminNodeRef,
-					bgcIdNodeRef, builderMetaNodeRef, builderContribNodeRef,
+					buildersNodeRef,
 					createSubjectNodeRef, createAssetCollectionRef, createStorageRef
 			 });
 	  });

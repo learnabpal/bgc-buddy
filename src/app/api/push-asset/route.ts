@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 	  try {
 			 const { assetType, asset } = await request.json() as { assetType: AssetType; asset: AthAsset[] };
 			 if ( /*NOT->*/ ! ASSET_TYPES.includes(assetType) || /*NOT->*/ ! Array.isArray(asset) || /*NOT->*/ ! asset.length) throw "NoAssetData";
-			 const { uid, builderContribNodeRef, createAssetCollectionRef, createSubjectNodeRef } = await invokeServerApp(request);
+			 const { uid, buildersNodeRef, createAssetCollectionRef, createSubjectNodeRef } = await invokeServerApp(request);
 			 if ( /*NOT->*/ ! uid) throw "UnauthorisedBuilder";
 			 
 			 const sub = asset[0].sub;
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 			 
 			 await Promise.all(Object.entries(fsUpdates).map(([ key, item ]) => setDoc(doc(createAssetCollectionRef(assetType), key), item, { merge: true })));
 			 await update(ref, rtdbUpdates);
-			 await Promise.all(asset.map(item => runTransaction(child(builderContribNodeRef, pathJoiner(item.bgcId, assetType)), currentCount => (currentCount || 0) + 1)));
+			 await Promise.all(asset.map(item => runTransaction(child(buildersNodeRef, pathJoiner(item.bgcId, assetType)), currentCount => (currentCount || 0) + 1)));
 			 
 			 return successResponse({});
 	  } catch (error) {

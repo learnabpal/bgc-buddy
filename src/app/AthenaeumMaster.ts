@@ -30,6 +30,9 @@ export const subject = "subject", content = "content", download = "download";
 export const ASSET_TYPES = [ content, download ] as const;
 export type AssetType = typeof ASSET_TYPES[ number ];
 
+export const ATH_ROLES = [ "student", "faculty" ] as const;
+export type AthRole = typeof ATH_ROLES[number];
+
 export type BgcId = { bgcId: string }
 type AthKeys = { sub: SubKey, ast: AssetKey };
 export type AthAsset = AthKeys & BgcId & { title: string, src: string };
@@ -38,8 +41,14 @@ export type AthAsset = AthKeys & BgcId & { title: string, src: string };
 // RTDb will hold the map of firestore 'content' and 'download' keys to their titles.
 export type AthRtdbMap = { [subject]: Partial<Record<SubKey, Record<AssetType, { [fs_key: string]: string }>>> };
 
-export type AthBuilderMeta = { crs: CrsKey, spcl?: SpclKey, email: string, nick: string } & BgcId
-export type AthBuilderContrib = Partial<Record<AssetType, number>>;
+export type AthBuilder = BgcId & {
+	  role: AthRole,
+	  uid?: string,
+	  crs?: CrsKey,
+	  spcl?: SpclKey,
+	  email?: string,
+	  nick?: string
+} & Partial<Record<AssetType, number>>;
 
 export {
 	  AppIcon, ArrowBackRoundedIcon, ArrowForwardRoundedIcon, DownloadIcon, FileIcon, FullscreenIcon, GitHubIcon, MenuBookOutlinedIcon, PictureAsPdfOutlinedIcon
@@ -86,7 +95,7 @@ export const pathJoiner = (...str: string[]) => str.map(s => s.trim()).filter(Bo
 const KEY_DTF = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS").withLocale(Locale.ENGLISH);
 export const buildKey = (ldt = LocalDateTime.now()) => KEY_DTF.format(ldt);
 
-export const leveller = (contrib: AthBuilderContrib = {}) => {
+export const leveller = (contrib: Partial<AthBuilder> = {}) => {
 	  const total = ASSET_TYPES.reduce((sum, assetType) => sum + Math.max(0, contrib[assetType] || 0), 0);
 	  let level = 1;
 	  let required = Math.ceil(Math.log2(level + 1) * 3);

@@ -1,4 +1,4 @@
-import { AssetType, AthAsset, AthBuilderContrib, AthBuilderMeta, AthRtdbMap, BgcId, pathJoiner, subject } from "@/app/AthenaeumMaster";
+import { AssetType, AthAsset, AthBuilder, AthRtdbMap, pathJoiner, subject } from "@/app/AthenaeumMaster";
 import { SubKey } from "@/app/BgcMaster";
 import { api } from "@/firebase/FirebaseApp";
 import { AxiosResponse } from "axios";
@@ -17,16 +17,16 @@ export type Status = "SUCCESS" | "FAILURE" | "ERROR";
 export type ApiStatus = { status: Status, message: string }
 
 const p_onboarding = (path: string) => `onboarding/${ path }`;
-export const bridgeOnboarding = (bgcId: string): Promise<AxiosResponse<BgcId & { obState: boolean | string } & ApiStatus>> => {
+export const bridgeOnboarding = (bgcId: string): Promise<AxiosResponse<AthBuilder & { onboarded: boolean } & ApiStatus>> => {
 	  if ( /*NOT->*/ ! bgcId) return;
 	  return api.post(p_onboarding(bgcId), { bgcId });
 };
 
-export const bridgeOnboardingBuilderMetaPOST = (meta: AthBuilderMeta): Promise<AxiosResponse<ApiStatus>> => {
-	  if ( /*NOT->*/ ! meta.bgcId || /*NOT->*/ ! meta.crs ||  /*NOT->*/ ! meta.email) return;
-	  return api.post(p_onboarding("builder"), meta);
+export const bridgeOnboardingBuilderPOST = (builder: AthBuilder): Promise<AxiosResponse<ApiStatus>> => {
+	  if ( /*NOT->*/ ! builder.bgcId || /*NOT->*/ ! builder.crs ||  /*NOT->*/ ! builder.email || /*NOT->*/ ! builder.nick?.trim()) return;
+	  return api.post(p_onboarding("builder"), builder);
 };
-export const bridgeOnboardingBuilderMetaGET = (): Promise<AxiosResponse<AthBuilderMeta & AthBuilderContrib & ApiStatus>> => {
+export const bridgeOnboardingBuilderGET = (): Promise<AxiosResponse<AthBuilder & ApiStatus>> => {
 	  return api.get(p_onboarding("builder"));
 };
 
@@ -51,7 +51,7 @@ export const bridgeAdminCheck = (): Promise<AxiosResponse<{ valid: boolean } & A
 };
 
 const addNewBuilder = "add-new-builder";
-export const bridgeAdminAddNewBuilder = (data: BgcId): Promise<AxiosResponse<ApiStatus>> => {
+export const bridgeAdminAddNewBuilder = (data: AthBuilder): Promise<AxiosResponse<ApiStatus>> => {
 	  return api.post(p_admin(addNewBuilder), data);
 };
 
@@ -61,6 +61,6 @@ export const bridgeGetSubjectMap = (sub: SubKey): Promise<AxiosResponse<AthRtdbM
 	  return api.get(p_subjects(sub));
 };
 
-export const bridgeGetSubjectAsset = (sub: SubKey, assetType: AssetType, id: string): Promise<AxiosResponse<{ asset: AthAsset } & ApiStatus>> => {
+export const bridgeGetSubjectAsset = (sub: SubKey, assetType: AssetType, id: string): Promise<AxiosResponse<{ asset: AthAsset, builder: AthBuilder } & ApiStatus>> => {
 	  return api.get(p_subjects(sub, assetType, id));
 };

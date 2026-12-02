@@ -1,9 +1,9 @@
 "use client";
 
-import { BGC_EMAIL_DOMAINS } from "@/app/AthenaeumMaster";
+import { AthRole, BGC_EMAIL_DOMAINS } from "@/app/AthenaeumMaster";
 import { CrsKey, getCourseSets } from "@/app/BgcMaster";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
-import { bridgeOnboarding, bridgeOnboardingBuilderMetaPOST } from "@/firebase/Bridge";
+import { bridgeOnboarding, bridgeOnboardingBuilderPOST } from "@/firebase/Bridge";
 import { useFirebaseUid } from "@/firebase/FirebaseApp";
 import { Box, Button, Chip, TextField, Typography } from "@mui/material";
 import Stack from "@mui/material/Stack";
@@ -18,7 +18,8 @@ export default function OnboardingPage() {
 	  const router = useRouter();
 	  const toBuilder = () => router.replace("/builder");
 	  const [ allowed, setAllowed ] = React.useState(undefined);
-	  const [ onboardingState, setOnboardingState ] = React.useState<boolean | string>(undefined);
+	  const [ onboarded, setOnboarded ] = React.useState(undefined);
+	  const [ role, setRole ] = React.useState<AthRole>(undefined);
 	  const uid = useFirebaseUid();
 	  const invalidBgcId = ( /*NOT->*/ ! bgcId || typeof bgcId !== "string");
 	  
@@ -26,39 +27,40 @@ export default function OnboardingPage() {
 			 if (invalidBgcId) return;
 			 bridgeOnboarding(bgcId).then(
 						value => {
-							  const { bgcId: _bgcId, obState, status } = value.data;
+							  const { bgcId: _bgcId, onboarded: valueOnboarded, role: valueRole, status } = value.data;
 							  const matched = bgcId === _bgcId;
 							  if (matched && status === "SUCCESS") {
 									 setAllowed(true);
-									 setOnboardingState(obState);
+									 setOnboarded(valueOnboarded);
+									 setRole(valueRole);
 							  }
 						}
 			 );
 	  }, []);
 	  
 	  React.useEffect(() => {
-			 uid && typeof onboardingState === "string" && toBuilder();
-	  }, [ onboardingState, uid ]);
+			 uid && onboarded && toBuilder();
+	  }, [ onboarded, uid ]);
 	  
 	  const [ crsKey, setCrsKey ] = React.useState<CrsKey>("");
 	  const [ bgcEmail, setBgcEmail ] = React.useState("");
 	  const [ nick, setNick ] = React.useState("");
-	  const invalid =  /*NOT->*/ ! crsKey || /*NOT->*/ ! BGC_EMAIL_DOMAINS.some(suffix => bgcEmail.includes(suffix)) || /*NOT->*/ ! nick.trim();
+	  const student = role === "student";
+	  const invalid =  /*NOT->*/ ! role || (student && /*NOT->*/ ! crsKey) || /*NOT->*/ ! BGC_EMAIL_DOMAINS.some(suffix => bgcEmail.includes(suffix)) || /*NOT->*/ ! nick.trim();
 	  
 	  if (invalidBgcId) return;
 	  const onboard = () => {
 			 if (invalid) return;
-			 bridgeOnboardingBuilderMetaPOST({ crs: crsKey, email: bgcEmail, nick: nick.trim(), bgcId }).then(
-						value => value.data.status === "SUCCESS" && toBuilder()
-			 );
+			 bridgeOnboardingBuilderPOST({ ...(student ? { crs: crsKey } : {}), email: bgcEmail, nick: nick.trim(), bgcId, role })
+						.then(value => value.data.status === "SUCCESS" && toBuilder());
 	  };
 	  
 	  if (uid) return (
-				 <Stack spacing={ 3 } sx={ { height: "100vh", mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
-						<Box>
+				 <Stack spacing={ 3 } sx={ { mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
+						{ student && <Box>
 							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Course *" }</Typography>
 							  <Stack direction={ "row" } spacing={ 1 } useFlexGap flexWrap={ "wrap" }>
-									 { getCourseSets().map(([ alpha, value ]) => Object.entries(value).map(([ key, { titles } ]) => (
+									 { getCourseSets().map(([ alpha, value ]) => Object.entries(value).map(([ key, { titles } ]) =>
 												<Chip
 														  key={ key }
 														  label={ titles.full }
@@ -67,9 +69,9 @@ export default function OnboardingPage() {
 														  variant={ crsKey === key ? "filled" : "outlined" }
 														  onClick={ () => setCrsKey(crsKey === key ? "" : key as CrsKey) }
 												/>
-									 ))) }
+									 )) }
 							  </Stack>
-						</Box>
+						</Box> }
 						<Box>
 							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "BGC Email *" }</Typography>
 							  <TextField inputMode={ "email" } value={ bgcEmail } onChange={ (e) => setBgcEmail(e.target.value) } fullWidth required/>
@@ -83,7 +85,7 @@ export default function OnboardingPage() {
 	  );
 	  
 	  return (allowed) && (
-				 <Stack spacing={ 1 } sx={ { height: "100vh", mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
+				 <Stack spacing={ 1 } sx={ { mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
 						<GoogleSignInButton/>
 				 </Stack>
 	  );
