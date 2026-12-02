@@ -5,6 +5,7 @@
 					".write": "auth.email === 'learnabpal@gmail.com' || auth.email === 'iamarnabpal@gmail.com' || auth.email === 'apxdgtl@gmail.com'"
 			 },
 			 "BUILDERS": {
+					".read": "auth !== null",
 					".indexOn": [
 						  "uid"
 					],

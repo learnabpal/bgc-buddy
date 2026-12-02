@@ -17,8 +17,8 @@ export default function OnboardingPage() {
 	  const { bgcId } = useParams();
 	  const router = useRouter();
 	  const toBuilder = () => router.replace("/builder");
-	  const [ allowed, setAllowed ] = React.useState();
-	  const [ onboarded, setOnboarded ] = React.useState();
+	  const [ allowed, setAllowed ] = React.useState<boolean>();
+	  const [ onboarded, setOnboarded ] = React.useState<boolean>();
 	  const [ role, setRole ] = React.useState<AthRole>();
 	  const uid = useFirebaseUid();
 	  const invalidBgcId = ( /*NOT->*/ ! bgcId || typeof bgcId !== "string");
@@ -36,7 +36,7 @@ export default function OnboardingPage() {
 							  }
 						}
 			 );
-	  }, []);
+	  }, [ bgcId ]);
 	  
 	  React.useEffect(() => {
 			 uid && onboarded && toBuilder();
