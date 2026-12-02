@@ -316,6 +316,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 																				  onChange={ (event) => setContent(event.target.value) }
 																				  multiline
 																				  minRows={ 20 }
+																				  maxRows={ 40 }
 																				  placeholder={ GEN_AI_PROMPT }
 																				  required fullWidth
 																		/>
