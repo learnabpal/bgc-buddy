@@ -99,8 +99,8 @@ function BuilderProfile({ builder }: { builder: AthBuilder }) {
 	  const level = leveller(builder);
 	  return (
 				 <Paper variant={ "outlined" } sx={ { p: 2, backgroundColor: "secondary.main" } }>
-						<Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } justifyContent={ "space-between" }>
-							  <Stack>
+						{/* <Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } justifyContent={ "space-between" }>
+							   <Stack>
 									 <Typography variant={ "h5" } color={ "primary" }>{ builder.nick || builder.email }</Typography>
 									 <Typography variant={ "body2" }>{ builder.email }</Typography>
 									 <Typography variant={ "body2" }>{ builder.bgcId }</Typography>
@@ -114,8 +114,14 @@ function BuilderProfile({ builder }: { builder: AthBuilder }) {
 									 <Typography variant={ "h6" }>{ `Content ${ builder.content || 0 }` }</Typography>
 									 <Typography variant={ "h6" }>{ `Downloads ${ builder.download || 0 }` }</Typography>
 							  </Stack>
+						</Stack>*/ }
+						<Stack alignItems={ "center" }>
+							  <Typography variant={ "h4" } color={ "primary" }>{ builder.nick || builder.email }</Typography>
+							  <Typography variant={ "h6" } color={ "primary" }>{ `Level ${ level }` }</Typography>
+							  <Typography variant={ "h6" } fontSize={ 12 }>{ `Contents ${ builder.content || 0 }` }</Typography>
+							  <Typography variant={ "h6" } fontSize={ 12 }>{ `Downloads ${ builder.download || 0 }` }</Typography>
 						</Stack>
-						<Stack alignItems={ "flex-end" }>
+						<Stack alignItems={ "flex-end" } sx={ { position: "relative", bottom: -12 } }>
 							  <Typography
 										 variant={ "h6" } style={ { textDecoration: "underline" } } sx={ { cursor: "pointer", fontSize: 12, color: "text.secondary", py: 1, opacity: 0.75 } }
 										 onClick={ () => signOut() }
