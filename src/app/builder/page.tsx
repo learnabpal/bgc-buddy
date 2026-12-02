@@ -11,7 +11,9 @@ import { useFirebaseAccountModifiers, useFirebaseUid } from "@/firebase/Firebase
 import AddIcon from "@mui/icons-material/Add";
 import ContentCopyOutlined from "@mui/icons-material/ContentCopyOutlined";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { Box, Button, Chip, IconButton, Paper, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import KeyboardDoubleArrowDownRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowDownRounded";
+import KeyboardDoubleArrowUpRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowUpRounded";
+import { Box, Button, Chip, Fab, IconButton, Paper, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import "@uiw/react-markdown-preview/markdown.css";
 import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
@@ -91,6 +93,7 @@ type ContentMode = typeof CONTENT_MODES[ number ];
 
 
 function BuilderProfile({ builder }: { builder: AthBuilder }) {
+	  const { signOut } = useFirebaseAccountModifiers();
 	  const course = builder.crs && COURSES[builder.crs].titles.full;
 	  const specialisation = builder.spcl ? SPCL_MAP[builder.spcl] : undefined;
 	  const level = leveller(builder);
@@ -98,7 +101,7 @@ function BuilderProfile({ builder }: { builder: AthBuilder }) {
 				 <Paper variant={ "outlined" } sx={ { p: 2, backgroundColor: "secondary.main" } }>
 						<Stack direction={ { xs: "column", sm: "row" } } spacing={ 2 } justifyContent={ "space-between" }>
 							  <Stack>
-									 <Typography variant={ "h4" } color={ "primary" }>{ builder.nick || builder.email }</Typography>
+									 <Typography variant={ "h5" } color={ "primary" }>{ builder.nick || builder.email }</Typography>
 									 <Typography variant={ "body2" }>{ builder.email }</Typography>
 									 <Typography variant={ "body2" }>{ builder.bgcId }</Typography>
 									 { course && <Stack spacing={ 0.25 }>
@@ -107,10 +110,18 @@ function BuilderProfile({ builder }: { builder: AthBuilder }) {
 									 </Stack> }
 							  </Stack>
 							  <Stack alignItems={ { sm: "flex-end" } }>
-									 <Typography variant={ "h4" } color={ "primary" }>{ `Level ${ level }` }</Typography>
+									 <Typography variant={ "h5" } color={ "primary" }>{ `Level ${ level }` }</Typography>
 									 <Typography variant={ "h6" }>{ `Content ${ builder.content || 0 }` }</Typography>
 									 <Typography variant={ "h6" }>{ `Downloads ${ builder.download || 0 }` }</Typography>
 							  </Stack>
+						</Stack>
+						<Stack alignItems={ "flex-end" }>
+							  <Typography
+										 variant={ "h6" } style={ { textDecoration: "underline" } } sx={ { cursor: "pointer", fontSize: 12, color: "text.secondary", py: 1, opacity: 0.75 } }
+										 onClick={ () => signOut() }
+							  >
+									 { "Sign out" }
+							  </Typography>
 						</Stack>
 				 </Paper>
 	  );
@@ -120,6 +131,9 @@ function BuilderProfile({ builder }: { builder: AthBuilder }) {
 function BuilderForms({ meta }: { meta: AthBuilder }) {
 	  const { crs, bgcId } = meta;
 	  const subjectPairs: [ SubKey, string ][] = crs ? getCourseSubs(crs) : Object.entries(SUB_MAP) as [ SubKey, string ][];
+	  const inputSectionRef = React.useRef<HTMLDivElement>(null);
+	  const submitSectionRef = React.useRef<HTMLDivElement>(null);
+	  const [ submitVisible, setSubmitVisible ] = React.useState(false);
 	  const [ assetType, setAssetType ] = React.useState<AssetType>("content");
 	  const [ subKey, setSubKey ] = React.useState<SubKey>("");
 	  const [ astKey, setAstKey ] = React.useState<AssetKey>("");
@@ -136,6 +150,15 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 	  const [ selectedFiles, setSelectedFiles ] = React.useState<File[]>([]);
 	  const [ urlPairs, setUrlPairs ] = React.useState<(AthAssetUploadResult & { readonly?: boolean })[]>([ { title: "", url: "" } ]);
 	  
+	  React.useEffect(() => {
+			 const updatedSubmitVisibility = () => {
+					const submitBounds = submitSectionRef.current?.getBoundingClientRect();
+					setSubmitVisible(Boolean(submitBounds && submitBounds.top <= window.innerHeight && submitBounds.bottom >= 0));
+			 };
+			 window.addEventListener("scroll", updatedSubmitVisibility, { passive: true });
+			 updatedSubmitVisibility();
+			 return () => window.removeEventListener("scroll", updatedSubmitVisibility);
+	  }, []);
 	  const isContentValid = subKey && astKey && contentTitle.trim() && content.trim();
 	  
 	  const isDownloadValid = subKey && astKey && (
@@ -227,7 +250,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 	  return (
 				 <>
 						<WiPView/>
-						<Stack spacing={ 3 }>
+						<Stack ref={ inputSectionRef } spacing={ 3 }>
 							  {/* Mode Selector */ }
 							  <Box sx={ { display: "flex", justifyContent: "center" } }>
 									 <ToggleButtonGroup
@@ -315,8 +338,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 																				  value={ content }
 																				  onChange={ (event) => setContent(event.target.value) }
 																				  multiline
-																				  minRows={ 20 }
-																				  maxRows={ 40 }
+																				  rows={ GEN_AI_PROMPT.split("\n").length }
 																				  placeholder={ GEN_AI_PROMPT }
 																				  required fullWidth
 																		/>
@@ -457,7 +479,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 							  ) }
 							  
 							  {/* Action Buttons */ }
-							  <Stack direction={ "row" } spacing={ 1 }>
+							  <Stack ref={ submitSectionRef } direction={ "row" } spacing={ 1 }>
 									 <Button variant={ "outlined" } fullWidth onClick={ handleReset }>{ "Cancel" }</Button>
 									 <Button
 												variant={ "contained" }
@@ -469,6 +491,14 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 									 </Button>
 							  </Stack>
 						</Stack>
+						<Fab
+								  aria-label={ submitVisible ? "Back to form start" : "Jump to submit" }
+								  color={ "primary" }
+								  onClick={ () => (submitVisible ? inputSectionRef.current : submitSectionRef.current)?.scrollIntoView({ behavior: "smooth", block: submitVisible ? "start" : "center" }) }
+								  sx={ { position: "fixed", bottom: 8, left: 0, right: 0, mx: "auto", bgcolor: "background.paper", zIndex: "tooltip" } }
+						>
+							  { submitVisible ? <KeyboardDoubleArrowUpRoundedIcon/> : <KeyboardDoubleArrowDownRoundedIcon/> }
+						</Fab>
 				 </>
 	  );
 }
@@ -529,7 +559,6 @@ function AdminView() {
 
 export default function BuilderPage() {
 	  const uid = useFirebaseUid();
-	  const { signOut } = useFirebaseAccountModifiers();
 	  const [ builderMeta, setBuilderMeta ] = React.useState<AthBuilder>(undefined);
 	  
 	  React.useEffect(() => {
@@ -558,9 +587,7 @@ export default function BuilderPage() {
 						<Paper variant={ "outlined" } sx={ { p: { xs: 2, md: 3 } } }>
 							  <BuilderForms meta={ builderMeta }/>
 						</Paper>
-						<Stack alignSelf={ "center" }>
-							  <Button variant={ "text" } sx={ { fontSize: 12, color: "text.secondary" } } onClick={ () => signOut() }>{ "Sign-Out" }</Button>
-						</Stack>
+						<Stack sx={ { height: 24 } }></Stack>
 				 </Stack>
 	  );
 }
