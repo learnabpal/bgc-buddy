@@ -60,24 +60,7 @@ export type Course = {
 	  subs: Partial<Record<Sem, Partial<Record<SpclKey, SubKey[]>>>>,
 }
 
-export type CrsKey =
-		  | "bba"
-		  | "mba"
-		  | "emba"
-		  | "mha"
-		  | "bpsy"
-		  | "bnd"
-		  | "bopt"
-		  | "mnd"
-		  | "mopt"
-		  | "mph"
-		  | "msc"
-		  | "mpharm"
-		  | "bpharm"
-		  | "bsc"
-		  | "bca"
-		  | "mca"
-		  | "mttm";
+export type CrsKey = "bba" | "mba" | "emba" | "mha" | "bpsy" | "bnd" | "bopt" | "mnd" | "mopt" | "mph" | "msc" | "mpharm" | "bpharm" | "bsc" | "bca" | "mca" | "mttm";
 export const COURSES: Record<CrsKey, Course> = {
 	  bba: {
 			 titles: { abbr: "BBA", full: "Bachelor of Business Administration" },
