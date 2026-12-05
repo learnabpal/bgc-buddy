@@ -2,7 +2,7 @@
 
 import { Heading } from "@/app/(public)/layout";
 import { ArrowForwardRoundedIcon, BGC_HEX_M, BGC_HEX_O, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
-import { getSubjectSets, SUB_MAP } from "@/app/BgcMaster";
+import { getSubjectSetsByAlphabet, SUB_MAP } from "@/app/BgcMaster";
 import { Box, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 
@@ -12,7 +12,7 @@ import Link from "next/link";
 export default function SubjectsPage() {
 	  return <Stack spacing={ 3 }>
 			 <Heading title={ "Subjects" } subtitle={ UI_TEXTS.subjects }/>
-			 { getSubjectSets().map(([ alpha, subjects ]) =>
+			 { getSubjectSetsByAlphabet().map(([ alpha, subjects ]) =>
 						<Box key={ alpha } sx={ { mb: 4 } }>
 							  <Typography variant={ "h5" } sx={ { mb: 2 } }>
 									 { alpha }

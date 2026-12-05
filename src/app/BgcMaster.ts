@@ -17,7 +17,7 @@ export const SUB_MAP = {
 } as const;
 export type SubKey = keyof typeof SUB_MAP;
 
-export const getSubjectSets = () => {
+export const getSubjectSetsByAlphabet = () => {
 	  const x = Object.entries(SUB_MAP).reduce((acc, [ key, title ]) => {
 			 const f = title[0]?.toUpperCase() || "#";
 			 if ( /*NOT->*/ ! acc[f]) acc[f] = {};
@@ -183,7 +183,7 @@ export const COURSES: Record<CrsKey, Course> = {
 	  }
 } as const;
 
-export const getCourseSets = () => {
+export const getCourseSetsByAlphabet = () => {
 	  const x = Object.entries(COURSES).reduce((acc, [ key, { titles, spcl } ]) => {
 			 const f = titles.full[0]?.toUpperCase() || "#";
 			 if ( /*NOT->*/ ! acc[f]) acc[f] = {};
@@ -204,4 +204,4 @@ export const getCourseSubs = (crs: CrsKey) => {
 /**
  * Added check to ensure course.spcl and course.subs[sem][spcl] matches
  */
-export const revalSpcl = (crs_spcl: SpclKey[], spcl: SpclKey) => ([ ...crs_spcl, "core" ] as SpclKey[]).includes(spcl);
+export const revaluSpcl = (crs_spcl: SpclKey[], spcl: SpclKey) => ([ ...crs_spcl, "core" ] as SpclKey[]).includes(spcl);

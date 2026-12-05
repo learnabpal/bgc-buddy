@@ -2,7 +2,7 @@
 
 import { Heading } from "@/app/(public)/layout";
 import { ArrowForwardRoundedIcon, BGC_HEX_M, BGC_HEX_O, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
-import { getCourseSets, SPCL_MAP } from "@/app/BgcMaster";
+import { getCourseSetsByAlphabet, SPCL_MAP } from "@/app/BgcMaster";
 import { Box, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 
@@ -12,7 +12,7 @@ import Link from "next/link";
 export default function CoursesPage() {
 	  return <Stack spacing={ 3 }>
 			 <Heading title={ "Courses" } subtitle={ UI_TEXTS.courses }/>
-			 { getCourseSets().map(([ alpha, courses ]) =>
+			 { getCourseSetsByAlphabet().map(([ alpha, courses ]) =>
 						<Box key={ alpha } sx={ { mb: 4 } }>
 							  <Typography variant={ "h5" } sx={ { mb: 2 } }>
 									 { alpha }

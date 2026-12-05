@@ -1,7 +1,7 @@
 "use client";
 
 import { AthRole, BGC_EMAIL_DOMAINS } from "@/app/AthenaeumMaster";
-import { CrsKey, getCourseSets } from "@/app/BgcMaster";
+import { CrsKey, getCourseSetsByAlphabet } from "@/app/BgcMaster";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { bridgeOnboarding, bridgeOnboardingBuilderPOST } from "@/firebase/Bridge";
 import { useFirebaseUid } from "@/firebase/FirebaseApp";
@@ -60,7 +60,7 @@ export default function OnboardingPage() {
 						{ isStudent && <Box>
 							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Course *" }</Typography>
 							  <Stack direction={ "row" } spacing={ 1 } useFlexGap flexWrap={ "wrap" }>
-									 { getCourseSets().map(([ alpha, value ]) => Object.entries(value).map(([ key, { titles } ]) =>
+									 { getCourseSetsByAlphabet().map(([ alpha, value ]) => Object.entries(value).map(([ key, { titles } ]) =>
 												<Chip
 														  key={ key }
 														  label={ titles.full }
