@@ -20,11 +20,16 @@ export default function OnboardingPage() {
 	  const [ allowed, setAllowed ] = React.useState<boolean>();
 	  const [ onboarded, setOnboarded ] = React.useState<boolean>();
 	  const [ role, setRole ] = React.useState<AthRole>();
+	  const [ resolved, setResolved ] = React.useState(false);
 	  const uid = useFirebaseUid();
 	  const invalidBgcId = ( /*NOT->*/ ! bgcId || typeof bgcId !== "string");
 	  
 	  React.useEffect(() => {
 			 if (invalidBgcId) return;
+			 setAllowed(undefined);
+			 setOnboarded(undefined);
+			 setRole(undefined);
+			 setResolved(false);
 			 bridgeOnboarding(bgcId).then(
 						value => {
 							  const { bgcId: _bgcId, onboarded: valueOnboarded, role: valueRole, status } = value.data;
@@ -33,14 +38,17 @@ export default function OnboardingPage() {
 									 setAllowed(true);
 									 setOnboarded(valueOnboarded);
 									 setRole(valueRole);
+									 if (valueOnboarded) toBuilder();
 							  }
-						}
+							  setResolved(true);
+						},
+						() => setResolved(true)
 			 );
 	  }, [ bgcId ]);
 	  
 	  React.useEffect(() => {
-			 uid && onboarded && toBuilder();
-	  }, [ onboarded, uid ]);
+			 uid && onboarded && resolved && toBuilder();
+	  }, [ onboarded, resolved, uid ]);
 	  
 	  const [ crsKey, setCrsKey ] = React.useState<CrsKey>("");
 	  const [ bgcEmail, setBgcEmail ] = React.useState("");
@@ -55,7 +63,9 @@ export default function OnboardingPage() {
 						.then(value => value.data.status === "SUCCESS" && toBuilder());
 	  };
 	  
-	  if (uid) return (
+	  if ( /*NOT->*/ ! resolved) return <Typography color={ "text.secondary" }>{ "Loading..." }</Typography>;
+	  if (onboarded) return null;
+	  if (uid && allowed) return (
 				 <Stack spacing={ 3 } sx={ { mx: "auto", p: { xs: 2, md: 4 } } } maxWidth={ 480 } justifyContent={ "center" }>
 						{ isStudent && <Box>
 							  <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Course *" }</Typography>

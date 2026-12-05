@@ -1,6 +1,9 @@
 export type Sem = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
+export const prx = "prx" as const;
+
 export const SUB_MAP = {
+	  [prx]: "Praxis",
 	  pc: "Programming Concept",
 	  dsa: "Data Structure and Algorithm",
 	  coa: "Computer Organisation and Architecture",
@@ -194,10 +197,11 @@ export const getCourseSetsByAlphabet = () => {
 };
 
 export const getCourseSubs = (crs: CrsKey) => {
-	  return Object.entries(COURSES[crs].subs)
+	  const courseSubs = Object.entries(COURSES[crs].subs)
 						.map(([ sem, spcl_sub_map ]) => Object.entries(spcl_sub_map).map(([ spcl, subs ]) => subs))
 						.flat(2)
-						.map(s => [ s, SUB_MAP[s] as const ]);
+	  return [ ...new Set([ ...courseSubs, prx ]) ]
+				 .map(sub => [ sub, SUB_MAP[sub] ] as [ SubKey, string ]);
 };
 
 

@@ -2,7 +2,7 @@
 
 import { Heading } from "@/app/(public)/layout";
 import { ArrowForwardRoundedIcon, BGC_HEX_M, BGC_HEX_O, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
-import { getSubjectSetsByAlphabet, SUB_MAP } from "@/app/BgcMaster";
+import { getSubjectSetsByAlphabet, SUB_MAP, SubKey } from "@/app/BgcMaster";
 import { Box, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 
@@ -25,7 +25,7 @@ export default function SubjectsPage() {
 	  </Stack>;
 }
 
-export function SubjectCard({ sub, title }: { sub: string }) {
+export function SubjectCard({ sub, title }: { sub: SubKey }) {
 	  return <Grid item xs={ 12 } sm={ 6 } md={ 4 }>
 			 <Card variant={ "outlined" } sx={ { height: "100%", bgcolor: BGC_HEX_M } }>
 					<CardActionArea component={ Link } href={ `${ NAV_ITEMS.subjects.href }/${ sub }` } sx={ { height: "100%" } }>

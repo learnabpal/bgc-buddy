@@ -3,7 +3,7 @@
 import { Heading } from "@/app/(public)/layout";
 import { SubjectCard } from "@/app/(public)/subjects/page";
 import { BGC_HEX_O, UI_TEXTS } from "@/app/AthenaeumMaster";
-import { COURSES, CrsKey, revaluSpcl, SPCL_MAP, SpclKey } from "@/app/BgcMaster";
+import { COURSES, CrsKey, prx, revaluSpcl, SPCL_MAP, SpclKey, SUB_MAP } from "@/app/BgcMaster";
 import { Alert, Box, Grid, Stack, Typography } from "@mui/material";
 import React, { use } from "react";
 import { gruvboxDark as ColourScheme } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -28,9 +28,7 @@ export default function CoursePage({ params }: { params: Promise<{ crs: string }
 			 <Heading title={ course.titles.abbr } subtitle={ UI_TEXTS.subjects }/>
 			 { Object.entries(course.subs).map(([ sem, subject_map ]) => Object.keys(subject_map).length > 0 &&
 						<Box key={ sem } sx={ { mb: 4 } }>
-							  <Typography variant={ "h4" } sx={ { mb: 2 } }>
-									 { "Semester " + sem }
-							  </Typography>
+							  <Typography variant={ "h4" } sx={ { mb: 2 } }>{ "Semester " + sem }</Typography>
 							  { Object.entries(subject_map).map(([ spcl, subjects ]) => revaluSpcl(course.spcl, spcl) && subjects.length > 0 &&
 										 <Stack key={ spcl } sx={ { borderLeft: 1, pl: 2, borderColor: BGC_HEX_O } }>
 												<Typography variant={ "h6" } sx={ { mb: 2 } }>
@@ -43,5 +41,11 @@ export default function CoursePage({ params }: { params: Promise<{ crs: string }
 							  ) }
 						</Box>
 			 ) }
+			 <Box sx={ { mb: 4 } }>
+					<Typography variant={ "h4" } sx={ { mb: 2 } }>{ SUB_MAP[prx] }</Typography>
+					<Grid container spacing={ 2 } px={ 2 }>
+						  <SubjectCard sub={ prx }/>
+					</Grid>
+			 </Box>
 	  </Stack>;
 }
