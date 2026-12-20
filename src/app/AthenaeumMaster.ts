@@ -37,6 +37,7 @@ export type BgcId = { bgcId: string }
 type AthKeys = { sub: SubKey, ast: AssetKey };
 export type AthAsset = AthKeys & BgcId & { title: string, src: string };
 export type AthIndex = { s: SubKey, k: AssetType, t: string, q: string };
+export type AthIndexMap = Record<string, AthIndex>;
 
 // Firestore will hold 'content' and 'download' type AthAsset documents.
 // RTDb INDEX will hold the searchable metadata for each Firestore asset key.

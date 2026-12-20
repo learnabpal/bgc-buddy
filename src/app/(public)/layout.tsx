@@ -1,6 +1,7 @@
 "use client";
 import { APP_NAME, APP_TAGLINE, AppIcon, BGC_HEX_O, BGC_NAME, DEV_NAME, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
 import { AppThemeModeToggleButton } from "@/components/mui/apx/tsx/AppThemeModeProvider";
+import SearchBar from "@/components/SearchBar";
 import { useFirebaseAccountModifiers, useFirebaseUid } from "@/firebase/FirebaseApp";
 import CloseOutlined from "@mui/icons-material/CloseOutlined";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
@@ -99,9 +100,11 @@ export default function PublicLayout({ children }: Readonly<{ children: React.Re
 									 )) }
 							  </List>
 						</Drawer>
-						<Container component={ "main" } maxWidth={ "lg" } sx={ { minHeight: "85vh", py: { xs: 3, md: 5 }, px: { xs: 2, sm: 3 } } }>
-							  { children }
-						</Container>
+						<SearchBar>
+							  <Container component={ "main" } maxWidth={ "lg" } sx={ { minHeight: "85vh", py: { xs: 3, md: 5 }, px: { xs: 2, sm: 3 } } }>
+									 { children }
+							  </Container>
+						</SearchBar>
 						<Box component={ "footer" } sx={ { py: 3, borderTop: 1, borderColor: "divider" } }>
 							  <Stack sx={ { justifyContent: "center", alignItems: "center", gap: 1 } }>
 									 <Branding showAppName={ false }/>

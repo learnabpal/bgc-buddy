@@ -5,13 +5,13 @@ import { APP_NAME, ArrowBackRoundedIcon, type AthAsset, type AthBuilder, type At
 import { SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown, { ColourScheme } from "@/app/DevMarkdown";
 // import { ATHENAEUM_DEMO_CONTENT, ATHENAEUM_DEMO_DATA } from "@/app/dummy";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
+import SignInRequired from "@/components/SignInRequired";
 import { bridgeGetSubjectMap, bridgeGetSubjectAsset } from "@/firebase/Bridge";
 import { getStorageDownloadUrl, useFirebaseUid } from "@/firebase/FirebaseApp";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import { Alert, Box, Button, Card, CardActionArea, CardContent, Grid, Paper, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
 import "katex/dist/katex.min.css";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import React, { use } from "react";
 
 
@@ -22,11 +22,15 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 	  const subject = sub as SubKey;
 	  const subjectName = SUB_MAP[subject];
 	  const uid = useFirebaseUid();
+	  const searchParams = useSearchParams();
 	  const [ contents, setContents ] = React.useState<Record<string, string>>({});
 	  const [ downloads, setDownloads ] = React.useState<Record<string, string>>({});
 	  const [ selectedContent, setSelectedContent ] = React.useState<{ asset: AthAsset, builder: AthBuilder } | null>(null);
 	  const [ loading, setLoading ] = React.useState(true);
-	  
+	  const assetCardRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
+	  const targetAssetType = searchParams.get("assetType");
+	  const targetAssetId = searchParams.get("id");
+
 	  React.useEffect(() => {
 			 setLoading(true);
 			 setSelectedContent(null);
@@ -53,6 +57,12 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 			 );
 	  }, [ subject, subjectName, uid ]);
 	  
+	  React.useEffect(() => {
+			 if (loading || /*NOT->*/ ! targetAssetId || (targetAssetType !== content && targetAssetType !== download)) return;
+			 const titles = targetAssetType === content ? contents : downloads;
+			 if (titles[targetAssetId]) assetCardRefs.current[`${ targetAssetType }-${ targetAssetId }`]?.scrollIntoView({ behavior: "smooth", block: "center" });
+	  }, [ contents, downloads, loading, targetAssetId, targetAssetType ]);
+
 	  // const indexedContents = Object.entries(contents).flatMap(([ id, title ]) => {
 	  // 	 const content = ATHENAEUM_DEMO_CONTENT[id];
 	  // 	 return content && content.sub === subject ? [ { id, title, content } ] : [];
@@ -65,14 +75,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 							  { "All Subjects" }
 						</Button>
 						<Heading title={ subjectName } subtitle={ UI_TEXTS.subject }/>
-						<Paper variant={ "outlined" } sx={ { p: { xs: 3, md: 4 }, mx: "auto", width: "100%" } }>
-							  <Stack spacing={ 2 } alignItems={ "center" } textAlign={ "center" }>
-									 <LockOutlinedIcon color={ "action" } fontSize={ "large" }/>
-									 <Typography variant={ "h6" }>{ "Sign in required" }</Typography>
-									 <Typography color={ "text.secondary" }>{ "Sign in to access study materials and downloads." }</Typography>
-									 <GoogleSignInButton/>
-							  </Stack>
-						</Paper>
+						<SignInRequired message={ "Sign in to access resources." }/>
 				 </Stack>
 	  );
 	  if (loading) return <Typography color={ "text.secondary" }>{ "Loading..." }</Typography>;
@@ -87,7 +90,9 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 					<Typography variant={ "h5" } sx={ { mb: 2 } }>{ "Downloads" }</Typography>
 					<Grid container spacing={ 2 }>
 						  { Object.entries(downloads).map(([ id, title ]) => (
-									 <Grid key={ id } size={ { xs: 12, sm: 6, md: 4 } } sx={ { flexGrow: 1 } }>
+									 <Grid key={ id } ref={ element => {
+											assetCardRefs.current[`${ download }-${ id }`] = element;
+									 } } size={ { xs: 12, sm: 6, md: 4 } } sx={ { flexGrow: 1 } }>
 											<Card variant={ "outlined" } sx={ { height: "100%" } }>
 												  <CardActionArea
 															 onClick={ () => {
@@ -122,7 +127,9 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 					{ Object.keys(contents).length > 0 ?
 							  <Grid container spacing={ 2 }>
 									 { Object.entries(contents).map(([ id, title ]) => (
-												<Grid key={ id } size={ { xs: 12, sm: 6, md: 4 } } sx={ { flexGrow: 1 } }>
+												<Grid key={ id } ref={ element => {
+													  assetCardRefs.current[`${ content }-${ id }`] = element;
+												} } size={ { xs: 12, sm: 6, md: 4 } } sx={ { flexGrow: 1 } }>
 													  <Card variant={ "outlined" } sx={ { height: "100%", borderColor: selectedContent?.asset.title === title ? "primary.main" : "divider" } }>
 															 <CardActionArea
 																		onClick={ () => {
