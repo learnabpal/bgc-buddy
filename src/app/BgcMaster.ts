@@ -199,7 +199,7 @@ export const getCourseSetsByAlphabet = () => {
 export const getCourseSubs = (crs: CrsKey) => {
 	  const courseSubs = Object.entries(COURSES[crs].subs)
 						.map(([ sem, spcl_sub_map ]) => Object.entries(spcl_sub_map).map(([ spcl, subs ]) => subs))
-						.flat(2)
+										.flat(2).sort()
 	  return [ ...new Set([ ...courseSubs, prx ]) ]
 				 .map(sub => [ sub, SUB_MAP[sub] ] as [ SubKey, string ]);
 };

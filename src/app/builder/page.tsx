@@ -2,7 +2,7 @@
 
 import type { AssetKey, AssetType, AthAsset, AthBuilder, DownloadType } from "@/app/AthenaeumMaster";
 import { ASSET_MAP, ASSET_TYPES, DL_TYPES, EXTS, leveller, MAX_FILE_BYTES, MAX_FILE_MB } from "@/app/AthenaeumMaster";
-import { COURSES, getCourseSubs, prx, SPCL_MAP, SUB_MAP, SubKey } from "@/app/BgcMaster";
+import { COURSES, getCourseSubs, prx, sortByValue, SPCL_MAP, SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown from "@/app/DevMarkdown";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useWipView } from "@/components/mui/apx/tsx/WiPView";

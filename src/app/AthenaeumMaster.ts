@@ -64,7 +64,7 @@ export const APP_TAGLINE = "By the BGCites, for the BGCites";
 export const BGC_NAME = "Bhawanipur Global Campus";
 export const BGC_EMAIL_DOMAINS = [ "@bhawanipurglobal.edu.in", "@nshm.edu.in" ];
 export const BGC_HEX_M = "#600000";
-export const BGC_HEX_O = "#FF6000";
+export const BGC_HEX_O = "#FF8000";
 export const DEV_NAME = "Arnab Pal";
 
 export const UI_TEXTS = {

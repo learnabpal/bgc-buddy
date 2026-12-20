@@ -73,11 +73,11 @@ export default function OnboardingPage() {
 									 { getCourseSetsByAlphabet().map(([ alpha, value ]) => Object.entries(value).map(([ key, { titles } ]) =>
 												<Chip
 														  key={ key }
-														  label={ titles.full }
+														  label={ <Typography variant={ "inherit" } color={ crsKey === key ? "primary" : "default" }>{ titles.full }</Typography> }
 														  clickable
-														  color={ crsKey === key ? "primary" : "default" }
+														  color={ crsKey === key ? "secondary" : "default" }
 														  variant={ crsKey === key ? "filled" : "outlined" }
-														  onClick={ () => setCrsKey(crsKey === key ? "" : key as CrsKey) }
+														  onClick={ () => setCrsKey(crsKey === key ? "" : key) }
 												/>
 									 )) }
 							  </Stack>
