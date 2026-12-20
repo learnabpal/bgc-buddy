@@ -2,7 +2,7 @@
 
 import { Heading } from "@/app/(public)/layout";
 import { APP_NAME, ArrowBackRoundedIcon, type AthAsset, type AthBuilder, type AthRtdbMap, BGC_HEX_O, cachefy, content, download, DownloadIcon, FileIcon, FullscreenIcon, MenuBookOutlinedIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
-import { SUB_MAP, SubKey } from "@/app/BgcMaster";
+import { COURSES, SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown, { ColourScheme } from "@/app/DevMarkdown";
 // import { ATHENAEUM_DEMO_CONTENT, ATHENAEUM_DEMO_DATA } from "@/app/dummy";
 import SignInRequired from "@/components/SignInRequired";
@@ -30,7 +30,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 	  const assetCardRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
 	  const targetAssetType = searchParams.get("assetType");
 	  const targetAssetId = searchParams.get("id");
-
+	  
 	  React.useEffect(() => {
 			 setLoading(true);
 			 setSelectedContent(null);
@@ -62,7 +62,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 			 const titles = targetAssetType === content ? contents : downloads;
 			 if (titles[targetAssetId]) assetCardRefs.current[`${ targetAssetType }-${ targetAssetId }`]?.scrollIntoView({ behavior: "smooth", block: "center" });
 	  }, [ contents, downloads, loading, targetAssetId, targetAssetType ]);
-
+	  
 	  // const indexedContents = Object.entries(contents).flatMap(([ id, title ]) => {
 	  // 	 const content = ATHENAEUM_DEMO_CONTENT[id];
 	  // 	 return content && content.sub === subject ? [ { id, title, content } ] : [];
@@ -162,8 +162,8 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 			 { selectedContent && <Card variant={ "outlined" }>
 					<CardContent sx={ { p: { xs: 2, md: 3 } } }>
 						  <Stack sx={ { mb: 2 } }>
-								 <Typography variant={ "h5" } sx={ { color: ColourScheme.keyword.color } }>{ selectedContent.asset.title }</Typography>
-								 <Typography variant={ "caption" } color={ "text.secondary" }>{ `${ selectedContent.builder.nick || selectedContent.builder.email } · ${ selectedContent.builder.email } · ${ selectedContent.asset.bgcId }` }</Typography>
+								 <Typography variant={ "h4" } sx={ { color: ColourScheme.keyword.color } }>{ selectedContent.asset.title }</Typography>
+								 <Typography variant={ "caption" } color={ "text.secondary" }>{ [ selectedContent.builder.nick, COURSES[selectedContent.builder.crs]?.titles?.abbr, selectedContent.builder.email ].filter(Boolean).join(" | ") }</Typography>
 						  </Stack>
 						  <Box sx={ { height: 2, width: "100%", backgroundColor: ColourScheme.keyword.color, borderRadius: 1 } }/>
 						  <DevMarkdown text={ selectedContent.asset.src }/>
