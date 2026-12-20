@@ -1,14 +1,14 @@
 "use client";
 
 import { Heading } from "@/app/(public)/layout";
-import { ArrowBackRoundedIcon, type AthAsset, type AthBuilder, BGC_HEX_O, content, DescriptionIcon, download, DownloadIcon, FileIcon, FullscreenIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
+import { ArrowBackRoundedIcon, type AthAsset, type AthBuilder, BGC_HEX_O, content, ContentCopyOutlined, DescriptionIcon, download, DownloadIcon, FileIcon, FullscreenIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
 import { COURSES, SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown, { ColourScheme } from "@/app/DevMarkdown";
 // import { ATHENAEUM_DEMO_CONTENT, ATHENAEUM_DEMO_DATA } from "@/app/dummy";
 import SignInRequired from "@/components/SignInRequired";
 import { bridgeGetSubjectAsset, bridgeGetSubjectMap } from "@/firebase/Bridge";
 import { getStorageDownloadUrl, useFirebaseUid } from "@/firebase/FirebaseApp";
-import { Alert, Box, Button, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardActionArea, CardContent, Grid, IconButton, Stack, Typography } from "@mui/material";
 import "katex/dist/katex.min.css";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -28,6 +28,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 	  const [ selectedContent, setSelectedContent ] = React.useState<{ asset: AthAsset, builder: AthBuilder } | null>(null);
 	  const [ loading, setLoading ] = React.useState(true);
 	  const assetCardRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
+	  const selectedContentRef = React.useRef<HTMLDivElement>(null);
 	  const targetAssetType = searchParams.get("assetType");
 	  const targetAssetId = searchParams.get("id");
 	  
@@ -63,6 +64,23 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 			 if (titles[targetAssetId]) assetCardRefs.current[`${ targetAssetType }-${ targetAssetId }`]?.scrollIntoView({ behavior: "smooth", block: "center" });
 	  }, [ contents, downloads, loading, targetAssetId, targetAssetType ]);
 	  
+	  const copiedSelectedContent = () => {
+			 const copiedContent = selectedContentRef.current?.cloneNode(true) as HTMLDivElement | null;
+			 if ( /*NOT->*/ ! copiedContent) return;
+			 copiedContent.querySelector("[data-copy-control]")?.remove();
+			 copiedContent.querySelectorAll(".katex-mathml").forEach(mathMl => mathMl.remove());
+			 const plainText = copiedContent.innerText;
+			 const html = `<html><body>${ copiedContent.innerHTML }</body></html>`;
+			 if (navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
+					window.navigator.clipboard.write([ new ClipboardItem({ "text/html": new Blob([ html ], { type: "text/html" }), "text/plain": new Blob([ plainText ], { type: "text/plain" }) }) ]).then(
+							  () => undefined,
+							  () => window.navigator.clipboard.writeText(plainText)
+					);
+					return;
+			 }
+			 window.navigator.clipboard.writeText(plainText);
+	  };
+
 	  // const indexedContents = Object.entries(contents).flatMap(([ id, title ]) => {
 	  // 	 const content = ATHENAEUM_DEMO_CONTENT[id];
 	  // 	 return content && content.sub === subject ? [ { id, title, content } ] : [];
@@ -160,10 +178,15 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 					}
 			 </Box>
 			 { selectedContent && <Card variant={ "outlined" }>
-					<CardContent sx={ { p: { xs: 2, md: 3 } } }>
-						  <Stack sx={ { mb: 2 } }>
-								 <Typography variant={ "h4" } sx={ { color: ColourScheme.keyword.color } }>{ selectedContent.asset.title }</Typography>
-								 <Typography variant={ "caption" } color={ "text.secondary" }>{ [ selectedContent.builder.nick, COURSES[selectedContent.builder.crs]?.titles?.abbr, selectedContent.builder.email ].filter(Boolean).join(" | ") }</Typography>
+					<CardContent ref={ selectedContentRef } sx={ { p: { xs: 2, md: 3 } } }>
+						  <Stack direction={ "row" } sx={ { mb: 2 } }>
+								 <Stack flexGrow={ 1 }>
+										<Typography variant={ "h4" } sx={ { color: ColourScheme.keyword.color } }>{ selectedContent.asset.title }</Typography>
+										<Typography variant={ "caption" } color={ "text.secondary" }>{ [ selectedContent.builder.nick, COURSES[selectedContent.builder.crs]?.titles?.abbr, selectedContent.builder.email ].filter(Boolean).join(" | ") }</Typography>
+								 </Stack>
+								 <IconButton data-copy-control={ "true" } aria-label={ "Copy formatted content" } onClick={ copiedSelectedContent }>
+										<ContentCopyOutlined/>
+								 </IconButton>
 						  </Stack>
 						  <Box sx={ { height: 2, width: "100%", backgroundColor: ColourScheme.keyword.color, borderRadius: 1 } }/>
 						  <DevMarkdown text={ selectedContent.asset.src }/>

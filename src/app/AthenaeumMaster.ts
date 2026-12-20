@@ -4,6 +4,7 @@ import { DateTimeFormatter, Instant, LocalDateTime, ZoneId } from "@js-joda/core
 import { Locale } from "@js-joda/locale_en";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ContentCopyOutlined from "@mui/icons-material/ContentCopyOutlined";
 import FileIcon from "@mui/icons-material/Description";
 import DescriptionIcon from "@mui/icons-material/Description";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -56,7 +57,7 @@ export type AthBuilder = BgcId & {
 } & Partial<Record<AssetType, number>>;
 
 export {
-	  AppIcon, ArrowBackRoundedIcon, ArrowForwardRoundedIcon, DownloadIcon, FileIcon, DescriptionIcon, FullscreenIcon, GitHubIcon, MenuBookOutlinedIcon, PictureAsPdfOutlinedIcon
+	  AppIcon, ArrowBackRoundedIcon, ArrowForwardRoundedIcon, ContentCopyOutlined, DownloadIcon, FileIcon, DescriptionIcon, FullscreenIcon, GitHubIcon, MenuBookOutlinedIcon, PictureAsPdfOutlinedIcon
 };
 
 
