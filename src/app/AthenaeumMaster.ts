@@ -5,6 +5,7 @@ import { Locale } from "@js-joda/locale_en";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import FileIcon from "@mui/icons-material/Description";
+import DescriptionIcon from "@mui/icons-material/Description";
 import DownloadIcon from "@mui/icons-material/Download";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import GitHubIcon from "@mui/icons-material/GitHub";
@@ -55,7 +56,7 @@ export type AthBuilder = BgcId & {
 } & Partial<Record<AssetType, number>>;
 
 export {
-	  AppIcon, ArrowBackRoundedIcon, ArrowForwardRoundedIcon, DownloadIcon, FileIcon, FullscreenIcon, GitHubIcon, MenuBookOutlinedIcon, PictureAsPdfOutlinedIcon
+	  AppIcon, ArrowBackRoundedIcon, ArrowForwardRoundedIcon, DownloadIcon, FileIcon, DescriptionIcon, FullscreenIcon, GitHubIcon, MenuBookOutlinedIcon, PictureAsPdfOutlinedIcon
 };
 
 
@@ -80,7 +81,7 @@ export const formatTimestamp = (at: string) => Instant.parse(at).atZone(ZoneId.s
 export const NAV_ITEMS = {
 	  home: { label: "Home", href: "/", Icon: HomeIcon, desc: `Return to the ${ APP_NAME } homepage.` },
 	  courses: { label: "Courses", href: "/courses", Icon: SchoolOutlinedIcon, desc: "Browse courses and their subjects." },
-	  subjects: { label: "Subjects", href: "/subjects", Icon: MenuBookOutlinedIcon, desc: "Browse subjects by semester and access their topics and available downloads." }
+	  subjects: { label: "Subjects", href: "/subjects", Icon: MenuBookOutlinedIcon, desc: "Browse subjects by semester and access their available downloads." }
 } as const;
 
 

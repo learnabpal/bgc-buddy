@@ -1,12 +1,12 @@
 "use client";
 
 import { Heading } from "@/app/(public)/layout";
-import { APP_NAME, ArrowBackRoundedIcon, type AthAsset, type AthBuilder, type AthRtdbMap, BGC_HEX_O, cachefy, content, download, DownloadIcon, FileIcon, FullscreenIcon, MenuBookOutlinedIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
+import { ArrowBackRoundedIcon, type AthAsset, type AthBuilder, BGC_HEX_O, content, DescriptionIcon, download, DownloadIcon, FileIcon, FullscreenIcon, NAV_ITEMS, UI_TEXTS } from "@/app/AthenaeumMaster";
 import { COURSES, SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown, { ColourScheme } from "@/app/DevMarkdown";
 // import { ATHENAEUM_DEMO_CONTENT, ATHENAEUM_DEMO_DATA } from "@/app/dummy";
 import SignInRequired from "@/components/SignInRequired";
-import { bridgeGetSubjectMap, bridgeGetSubjectAsset } from "@/firebase/Bridge";
+import { bridgeGetSubjectAsset, bridgeGetSubjectMap } from "@/firebase/Bridge";
 import { getStorageDownloadUrl, useFirebaseUid } from "@/firebase/FirebaseApp";
 import { Alert, Box, Button, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
 import "katex/dist/katex.min.css";
@@ -145,7 +145,7 @@ export default function SubjectPage({ params }: { params: Promise<{ sub: string 
 																		sx={ { height: "100%" } }
 															 >
 																	<CardContent sx={ { display: "flex", alignItems: "center", gap: 2, p: 2 } }>
-																		  <MenuBookOutlinedIcon color={ "action" }/>
+																		  <DescriptionIcon color={ "action" }/>
 																		  <Stack sx={ { flex: 1, minWidth: 0 } }>
 																				 <Typography sx={ { fontWeight: 600 } }>{ title }</Typography>
 																		  </Stack>

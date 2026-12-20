@@ -1,9 +1,9 @@
 "use client";
 
 import { Heading } from "@/app/(public)/layout";
-import { normaliseSearch, MenuBookOutlinedIcon, FileIcon } from "@/app/AthenaeumMaster";
-import SignInRequired from "@/components/SignInRequired";
+import { DescriptionIcon, FileIcon, normaliseSearch } from "@/app/AthenaeumMaster";
 import { useSearchIndex } from "@/components/SearchBar";
+import SignInRequired from "@/components/SignInRequired";
 import { useFirebaseUid } from "@/firebase/FirebaseApp";
 import { Alert, Card, CardActionArea, CardContent, Grid, Stack, Typography } from "@mui/material";
 import Link from "next/link";
@@ -36,7 +36,7 @@ export default function SearchPage() {
 					<Typography color={ "text.secondary" }>{ `${ matches.length } result${ matches.length === 1 ? "" : "s" } for “${ query }”.` }</Typography>
 					{ matches.length > 0 ? <Grid container spacing={ 2 }>
 						  { matches.map(({ id, s, k, t }) => {
-								 const Icon = k === "content" ? MenuBookOutlinedIcon : FileIcon;
+								 const Icon = k === "content" ? DescriptionIcon : FileIcon;
 								 return <Grid key={ id } size={ { xs: 12, sm: 6, md: 4 } } sx={ { flexGrow: 1 } }>
 										<Card variant={ "outlined" } sx={ { height: "100%" } }>
 											  <CardActionArea component={ Link } href={ `/subjects/${ s }?assetType=${ k }&id=${ id }` } sx={ { height: "100%" } }>
