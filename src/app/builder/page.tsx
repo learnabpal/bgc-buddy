@@ -2,7 +2,7 @@
 
 import type { AssetKey, AssetType, AthAsset, AthBuilder, DownloadType } from "@/app/AthenaeumMaster";
 import { ASSET_MAP, ASSET_TYPES, DL_TYPES, EXTS, leveller, MAX_FILE_BYTES, MAX_FILE_MB } from "@/app/AthenaeumMaster";
-import { COURSES, getCourseSubs, SPCL_MAP, SUB_MAP, SubKey } from "@/app/BgcMaster";
+import { COURSES, getCourseSubs, prx, SPCL_MAP, SUB_MAP, SubKey } from "@/app/BgcMaster";
 import DevMarkdown from "@/app/DevMarkdown";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useWipView } from "@/components/mui/apx/tsx/WiPView";
@@ -90,6 +90,7 @@ const handleFilesValidate = (files: FileList | File[], onValidated: (files: File
 
 const CONTENT_MODES = [ "paste", "author" ] as const;
 type ContentMode = typeof CONTENT_MODES[ number ];
+const praxisAssetKey: AssetKey = "xxx";
 
 
 function BuilderProfile({ builder }: { builder: AthBuilder }) {
@@ -144,6 +145,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 	  const [ assetType, setAssetType ] = React.useState<AssetType>("content");
 	  const [ subKey, setSubKey ] = React.useState<SubKey>("");
 	  const [ astKey, setAstKey ] = React.useState<AssetKey>("");
+	  const effectiveAstKey = subKey === prx ? praxisAssetKey : astKey;
 	  
 	  const { setUi, close, open, WiPView } = useWipView();
 	  
@@ -166,9 +168,9 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 			 updatedSubmitVisibility();
 			 return () => window.removeEventListener("scroll", updatedSubmitVisibility);
 	  }, []);
-	  const isContentValid = subKey && astKey && contentTitle.trim() && content.trim();
+	  const isContentValid = subKey && effectiveAstKey && contentTitle.trim() && content.trim();
 	  
-	  const isDownloadValid = subKey && astKey && (
+	  const isDownloadValid = subKey && effectiveAstKey && (
 				 // downloadType === "file"
 				 // 		? (selectedFiles.length > 0 && selectedFiles.every(isValidFile))
 				 // 		:
@@ -191,7 +193,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 			 close();
 	  };
 	  
-	  const noKey = (/*NOT->*/ ! subKey || /*NOT->*/ ! astKey);
+	  const noKey = (/*NOT->*/ ! subKey || /*NOT->*/ ! effectiveAstKey);
 	  const invalidUploadables = selectedFiles.length < 1 || noKey ||  /*NOT->*/ ! selectedFiles.every(isValidFile);
 	  
 	  const handleUpload = () => {
@@ -232,7 +234,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 						  if (/*NOT->*/ ! isContentValid) return;
 						  open();
 						  setUi("Submitting...", false);
-						  const assets: AthAsset[] = [ { sub: subKey, ast: astKey, bgcId, title: contentTitle.trim(), src: content } ];
+						  const assets: AthAsset[] = [ { sub: subKey, ast: effectiveAstKey, bgcId, title: contentTitle.trim(), src: content } ];
 						  bridgePushAsset(assetType, assets).then(
 									 value => handleReset(),
 									 error => setUi(error?.message || "Submission failed")
@@ -243,7 +245,7 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 						  if (/*NOT->*/ ! isDownloadValid) return;
 						  open();
 						  setUi("Submitting...", false);
-						  const assets: AthAsset[] = urlPairs.map(({ title, url }) => ({ sub: subKey, ast: astKey, bgcId, title: title.trim(), src: url.trim() }));
+						  const assets: AthAsset[] = urlPairs.map(({ title, url }) => ({ sub: subKey, ast: effectiveAstKey, bgcId, title: title.trim(), src: url.trim() }));
 						  bridgePushAsset(assetType, assets).then(
 									 value => handleReset(),
 									 error => setUi(error?.message || "Submission failed")
@@ -251,6 +253,11 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 						  break;
 					}
 			 }
+	  };
+	  const selectedSubject = (key: SubKey) => {
+			 const nextSubKey = subKey === key ? "" : key;
+			 setSubKey(nextSubKey);
+			 if (nextSubKey === prx) setAstKey(praxisAssetKey);
 	  };
 	  
 	  
@@ -279,30 +286,30 @@ function BuilderForms({ meta }: { meta: AthBuilder }) {
 											{ subjectPairs.map(([ key, value ]) => (
 													  <Chip
 																 key={ key }
-																 label={ value }
+																 label={ <Typography variant={ "inherit" } color={ subKey === key ? "primary" : "default" }>{ value }</Typography> }
 																 clickable
-																 color={ subKey === key ? "primary" : "default" }
+																 color={ subKey === key ? "secondary" : "default" }
 																 variant={ subKey === key ? "filled" : "outlined" }
-																 onClick={ () => setSubKey(subKey === key ? "" : key) }
+																 onClick={ () => selectedSubject(key) }
 													  />
 											)) }
 									 </Stack>
 							  </Box>
-							  <Box>
+							  { subKey !== prx && <Box>
 									 <Typography variant={ "body2" } color={ "text.secondary" } sx={ { mb: 1 } }>{ "Asset *" }</Typography>
 									 <Stack direction={ "row" } spacing={ 1 } useFlexGap flexWrap={ "wrap" }>
 											{ Object.entries(ASSET_MAP).map(([ key, value ]) => (
 													  <Chip
 																 key={ key }
-																 label={ value }
+																 label={ <Typography variant={ "inherit" } color={ astKey === key ? "primary" : "default" }>{ value }</Typography> }
 																 clickable
-																 color={ astKey === key ? "primary" : "default" }
+																 color={ astKey === key ? "secondary" : "default" }
 																 variant={ astKey === key ? "filled" : "outlined" }
 																 onClick={ () => setAstKey(astKey === key ? "" : key) }
 													  />
 											)) }
 									 </Stack>
-							  </Box>
+							  </Box> }
 							  
 							  {/* Mode-Specific Forms */ }
 							  { assetType === "content" && (
