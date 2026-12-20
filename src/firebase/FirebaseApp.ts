@@ -1,5 +1,4 @@
-import { AssetType, pathJoiner, subject } from "@/app/AthenaeumMaster";
-import { SubKey } from "@/app/BgcMaster";
+import { AssetType } from "@/app/AthenaeumMaster";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "@firebase/auth";
 import { child } from "@firebase/database";
 import { collection, getFirestore } from "@firebase/firestore";
@@ -111,6 +110,7 @@ const SHARD_PREFIX = "SHARD";
 
 const ADMIN_NODE = "ADMIN";
 const BUILDERS_NODE = "BUILDERS";
+const INDEX_NODE = "INDEX";
 
 
 export {
@@ -142,7 +142,7 @@ const invokeServerApp = (request?: NextRequest) => {
 			 
 			 const adminNodeRef = child(rtdbRoot, ADMIN_NODE);
 			 const buildersNodeRef = child(rtdbRoot, BUILDERS_NODE);
-			 const createSubjectNodeRef = (sub: SubKey, assetType: AssetType) => child(rtdbRoot, pathJoiner(subject, sub, assetType));
+			 const indexNodeRef = child(rtdbRoot, INDEX_NODE);
 			 const createAssetCollectionRef = (assetType: AssetType) => collection(firestoreRoot, assetType);
 			 const createStorageRef = (path: string) => storageRef(storageRoot, path);
 			 
@@ -151,7 +151,8 @@ const invokeServerApp = (request?: NextRequest) => {
 					email: user?.email,
 					adminNodeRef,
 					buildersNodeRef,
-					createSubjectNodeRef, createAssetCollectionRef, createStorageRef
+					indexNodeRef,
+					createAssetCollectionRef, createStorageRef
 			 });
 	  });
 };

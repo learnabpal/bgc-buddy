@@ -1,4 +1,4 @@
-import { AssetType, AthAsset, AthBuilder, AthRtdbMap, pathJoiner, subject } from "@/app/AthenaeumMaster";
+import { AssetType, AthAsset, AthBuilder, AthSubjectMap, pathJoiner } from "@/app/AthenaeumMaster";
 import { SubKey } from "@/app/BgcMaster";
 import { api } from "@/firebase/FirebaseApp";
 import { AxiosResponse } from "axios";
@@ -57,7 +57,7 @@ export const bridgeAdminAddNewBuilder = (data: AthBuilder): Promise<AxiosRespons
 
 const p_subjects = (sub: SubKey, ...rest: string[]) => pathJoiner("subjects", sub, ...rest);
 
-export const bridgeGetSubjectMap = (sub: SubKey): Promise<AxiosResponse<AthRtdbMap[typeof subject][SubKey]> & ApiStatus> => {
+export const bridgeGetSubjectMap = (sub: SubKey): Promise<AxiosResponse<AthSubjectMap & ApiStatus>> => {
 	  return api.get(p_subjects(sub));
 };
 

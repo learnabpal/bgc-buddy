@@ -26,18 +26,29 @@
 						  }
 					}
 			 },
-			 "subject": {
-					"$sub": {
-						  ".read": "auth !== null",
-						  "content": {
-								 "$key": {
-										".write": "auth !== null"
-								 }
+			 "INDEX": {
+					".read": "auth !== null",
+					".indexOn": [
+						  "s",
+						  "q"
+					],
+					"$assetId": {
+						  ".write": "auth !== null",
+						  ".validate": "!newData.exists() || newData.hasChildren(['s', 'k', 't', 'q'])",
+						  "s": {
+								 ".validate": "newData.isString() && newData.val().length > 0"
 						  },
-						  "download": {
-								 "$key": {
-										".write": "auth !== null"
-								 }
+						  "k": {
+								 ".validate": "newData.val() === 'content' || newData.val() === 'download'"
+						  },
+						  "t": {
+								 ".validate": "newData.isString() && newData.val().length > 0"
+						  },
+						  "q": {
+								 ".validate": "newData.isString() && newData.val().length > 0"
+						  },
+						  "$other": {
+								 ".validate": false
 						  }
 					}
 			 }

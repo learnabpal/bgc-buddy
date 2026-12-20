@@ -34,11 +34,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 	  try {
 			 const { sub, assetType, id } = await params;
 			 if ( /*NOT->*/ ! sub || /*NOT->*/ ! ASSET_TYPES.includes(assetType) || /*NOT->*/ ! id) throw "NoParams";
-			 const { buildersNodeRef, createAssetCollectionRef } = await invokeServerApp(request);
+			 const { uid, buildersNodeRef, createAssetCollectionRef } = await invokeServerApp(request);
+			 if ( /*NOT->*/ ! uid) throw "UnauthorisedUser";
 			 const docSnap = await getDoc(doc(createAssetCollectionRef(assetType), id));
 			 if ( /*NOT->*/ ! docSnap.exists()) throw "NotFound";
 			 
-			 const asset: AthAsset = docSnap.data() || {};
+			 const asset = (docSnap.data() || {}) as AthAsset;
 			 if ( /*NOT->*/ ! asset) throw "NotFound";
 			 
 			 const builder = await getBuilder(buildersNodeRef, asset.bgcId);

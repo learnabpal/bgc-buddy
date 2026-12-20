@@ -36,10 +36,13 @@ export type AthRole = typeof ATH_ROLES[number];
 export type BgcId = { bgcId: string }
 type AthKeys = { sub: SubKey, ast: AssetKey };
 export type AthAsset = AthKeys & BgcId & { title: string, src: string };
+export type AthIndex = { s: SubKey, k: AssetType, t: string, q: string };
 
 // Firestore will hold 'content' and 'download' type AthAsset documents.
-// RTDb will hold the map of firestore 'content' and 'download' keys to their titles.
+// RTDb INDEX will hold the searchable metadata for each Firestore asset key.
 export type AthRtdbMap = { [subject]: Partial<Record<SubKey, Record<AssetType, { [fs_key: string]: string }>>> };
+
+export type AthSubjectMap = Record<AssetType, { [fs_key: string]: string }>;
 
 export type AthBuilder = BgcId & {
 	  role: AthRole,
@@ -90,6 +93,7 @@ export const EXTS = [
 ] as const;
 
 export const pathJoiner = (...str: string[]) => str.map(s => s.trim()).filter(Boolean).join("/");
+export const normaliseSearch = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
 
 
 const KEY_DTF = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS").withLocale(Locale.ENGLISH);
